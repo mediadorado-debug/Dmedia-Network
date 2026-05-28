@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TD Dashboard — D Media</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#0A84FF;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--purple:#bf5af2;--bg:#050508;--bg2:#0c0c10;--bg3:#131318;--text:#f0f0f5;--muted:#6b6b7a;--muted2:#3a3a48;--border:rgba(255,255,255,0.07)}
+html,body{background-color:#050508 !important}body{font-family:'Inter',sans-serif;font-weight:300;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:4rem}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(10,132,255,0.05),transparent);pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;height:52px;background:rgba(5,5,8,0.95);backdrop-filter:blur(20px);border-bottom:0.5px solid var(--border)}
+.logo{font-weight:600;font-size:0.95rem;color:#fff}.logo span{color:var(--blue)}
+.nav-r{display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap}
+.nbtn{font-size:0.7rem;font-weight:400;border:0.5px solid var(--border);padding:0.28rem 0.75rem;border-radius:20px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.nbtn.ghost{color:var(--muted);background:var(--bg3)}.nbtn.ghost:hover{color:#fff}
+.nbtn.primary{color:#fff;background:var(--blue);border-color:var(--blue)}.nbtn.primary:hover{opacity:0.85}
+.nbtn.purple{color:#fff;background:var(--purple);border-color:var(--purple)}.nbtn.purple:hover{opacity:0.85}
+.sync-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px}
+.sync-dot.ok{background:var(--green)}.sync-dot.err{background:var(--red)}.sync-dot.loading{background:var(--orange);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--border);background:var(--bg2);position:relative;z-index:1}
+.tab{flex:1;padding:0.75rem;text-align:center;font-size:0.75rem;font-weight:400;color:var(--muted);cursor:pointer;transition:all 0.2s;border:none;background:none;border-bottom:2px solid transparent}
+.tab.active{color:#fff;border-bottom-color:var(--blue)}
+
+.wrap{position:relative;z-index:1;padding:1rem 1.25rem;background-color:#050508}
+
+/* SUMMARY */
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:0.6rem;margin-bottom:1rem}
+.sc{background:var(--bg2);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem}
+.sc.g{border-color:rgba(48,209,88,0.15)}.sc.r{border-color:rgba(255,69,58,0.15)}.sc.b{border-color:rgba(10,132,255,0.15)}
+.sc-l{font-size:0.58rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:0.3rem}
+.sc-v{font-size:1.2rem;font-weight:600;letter-spacing:-0.03em}
+.sc-v.green{color:var(--green)}.sc-v.red{color:var(--red)}.sc-v.blue{color:var(--blue)}.sc-v.orange{color:var(--orange)}
+.sc-s{font-size:0.62rem;color:var(--muted);margin-top:0.2rem}
+
+/* TABLE */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.6rem}
+.sec-title{font-size:0.6rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted2)}
+.sec-acts{display:flex;gap:0.4rem}
+.abtn{font-size:0.65rem;font-weight:400;padding:0.22rem 0.7rem;border-radius:20px;cursor:pointer;transition:all 0.2s;border:0.5px solid}
+.abtn.blue{color:var(--blue);background:rgba(10,132,255,0.08);border-color:rgba(10,132,255,0.2)}
+.abtn.orange{color:var(--orange);background:rgba(255,159,10,0.08);border-color:rgba(255,159,10,0.2)}
+.abtn.green{color:var(--green);background:rgba(48,209,88,0.08);border-color:rgba(48,209,88,0.2)}
+.abtn.red{color:var(--red);background:rgba(255,69,58,0.08);border-color:rgba(255,69,58,0.2)}
+
+.tbl{background:var(--bg2);border:0.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:1rem}
+.th-row{display:grid;grid-template-columns:1.1fr 0.55fr 0.85fr 0.65fr 0.85fr 0.85fr 1.1fr;gap:0.25rem;padding:0.5rem 0.9rem;background:var(--bg3);border-bottom:0.5px solid var(--border)}
+.th{font-size:0.52rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#b0b0c0}
+.b-row{display:grid;grid-template-columns:1.1fr 0.55fr 0.85fr 0.65fr 0.85fr 0.85fr 1.1fr;gap:0.25rem;padding:0.75rem 0.9rem;border-bottom:0.5px solid var(--border);align-items:center;transition:background 0.2s}
+.b-row:last-child{border-bottom:none}.b-row:hover{background:rgba(255,255,255,0.02)}
+.bname{font-size:0.8rem;font-weight:500;color:#fff}
+.brate{font-size:0.7rem;color:var(--muted)}
+.bval{font-size:0.75rem;color:var(--text)}.bval.g{color:var(--green)}.bval.r{color:var(--red)}.bval.d{color:var(--muted)}
+.ci{width:58px;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:7px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.78rem;padding:0.28rem 0.45rem;outline:none;text-align:center;transition:border-color 0.2s}
+.ci:focus{border-color:rgba(10,132,255,0.5)}
+.bbtns{display:flex;gap:0.3rem;flex-wrap:wrap}
+.pb{font-size:0.6rem;font-weight:400;padding:0.2rem 0.5rem;border-radius:20px;cursor:pointer;white-space:nowrap;border:0.5px solid;transition:all 0.2s}
+.pb.g{color:var(--green);background:rgba(48,209,88,0.08);border-color:rgba(48,209,88,0.2)}
+.pb.b{color:var(--blue);background:rgba(10,132,255,0.08);border-color:rgba(10,132,255,0.2)}
+
+/* CALENDAR */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.cal-month{font-size:0.9rem;font-weight:500;color:#fff}
+.cal-nav{background:var(--bg3);border:0.5px solid var(--border);color:var(--muted);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:0.9rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.cal-nav:hover{color:#fff}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0.3rem;margin-bottom:1rem}
+.cal-day-label{font-size:0.6rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);text-align:center;padding:0.25rem 0}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:0.75rem;border-radius:8px;cursor:pointer;transition:all 0.2s;border:0.5px solid transparent;color:var(--muted)}
+.cal-day:hover{background:var(--bg3);color:#fff}
+.cal-day.today{color:var(--blue);font-weight:600}
+.cal-day.has-data{color:#fff;background:var(--bg3);border-color:rgba(10,132,255,0.2)}
+.cal-day.selected{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cal-day.empty{cursor:default}
+.cal-day.empty:hover{background:none;color:var(--muted)}
+
+/* SNAPSHOT VIEW */
+.snapshot-box{background:var(--bg2);border:0.5px solid rgba(10,132,255,0.2);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.snap-date{font-size:0.65rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);margin-bottom:0.85rem}
+.snap-row{display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:0.5px solid var(--border)}
+.snap-row:last-child{border-bottom:none}
+.snap-name{font-size:0.8rem;font-weight:500;color:#fff}
+.snap-details{display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap}
+.snap-val{font-size:0.72rem;color:var(--muted)}
+.snap-val.g{color:var(--green)}.snap-val.r{color:var(--red)}
+
+/* TRANSACTIONS */
+.txn-row{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem;border-bottom:0.5px solid var(--border);flex-wrap:wrap;gap:0.4rem}
+.txn-row:last-child{border-bottom:none}
+.txn-left{display:flex;align-items:center;gap:0.6rem}
+.txn-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.txn-info{font-size:0.75rem;color:var(--muted);line-height:1.4}
+.txn-info strong{color:var(--text);font-weight:400}
+.txn-right{display:flex;align-items:center;gap:0.5rem}
+.txn-time{font-size:0.62rem;color:var(--muted2)}
+.del-btn{font-size:0.6rem;color:var(--red);background:rgba(255,69,58,0.08);border:0.5px solid rgba(255,69,58,0.15);padding:0.18rem 0.5rem;border-radius:20px;cursor:pointer}
+
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(16px);z-index:200;display:flex;align-items:center;justify-content:center;padding:1.25rem;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.ov.open{opacity:1;pointer-events:all}
+.md{background:#0e0e14;border:0.5px solid rgba(255,255,255,0.1);border-radius:16px;width:100%;max-width:460px;transform:translateY(10px);transition:transform 0.2s;overflow:hidden}
+.ov.open .md{transform:translateY(0)}
+.md-head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.4rem;border-bottom:0.5px solid var(--border)}
+.md-title{font-size:0.85rem;font-weight:500;color:#fff}
+.md-close{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;line-height:1}.md-close:hover{color:#fff}
+.md-body{padding:1.1rem 1.4rem}
+.field{margin-bottom:0.85rem}
+.field label{display:block;font-size:0.6rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:0.3rem}
+.field input,.field select{width:100%;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.08);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.9rem;padding:0.6rem 0.85rem;outline:none;transition:border-color 0.2s;appearance:none}
+.field input:focus,.field select:focus{border-color:rgba(10,132,255,0.45)}
+.field select option{background:#111}
+.sbtn{width:100%;font-family:'Inter',sans-serif;font-size:0.85rem;font-weight:500;color:#fff;border:none;padding:0.75rem;border-radius:100px;cursor:pointer;transition:opacity 0.2s}.sbtn:hover{opacity:0.88}
+.report-box{background:var(--bg);border:0.5px solid var(--border);border-radius:8px;padding:1rem;font-family:'Courier New',monospace;font-size:0.75rem;color:#b8d0f0;line-height:1.75;white-space:pre-wrap;max-height:300px;overflow-y:auto;margin-bottom:1rem}
+.two-btns{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem}
+.loading-msg{text-align:center;padding:2rem;font-size:0.82rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- TD LOGIN SCREEN -->
+<div id="tdLogin" style="position:fixed;inset:0;background:#050508;z-index:9999;display:flex;align-items:center;justify-content:center;padding:2rem">
+  <div style="background:#0c0c10;border:0.5px solid rgba(255,255,255,0.1);border-radius:20px;padding:2.5rem;width:100%;max-width:360px;position:relative;overflow:hidden">
+    <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:180px;height:1px;background:linear-gradient(90deg,transparent,#0A84FF,transparent)"></div>
+    <div style="font-family:'Inter',sans-serif;font-size:1.4rem;font-weight:700;color:#fff;margin-bottom:0.25rem">D<span style="color:#0A84FF">.</span>Media</div>
+    <p style="font-family:'Inter',sans-serif;font-size:0.78rem;color:#6b6b7a;margin-bottom:2rem;line-height:1.5">TD Dashboard — Staff access only.</p>
+    <div style="margin-bottom:1rem">
+      <label style="display:block;font-family:'Inter',sans-serif;font-size:0.62rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3a3a48;margin-bottom:0.35rem">Username</label>
+      <input type="text" id="tdUser" placeholder="Enter username" autocomplete="off" style="width:100%;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:10px;color:#f0f0f5;font-family:'Inter',sans-serif;font-size:0.95rem;padding:0.75rem 1rem;outline:none"/>
+    </div>
+    <div style="margin-bottom:1rem">
+      <label style="display:block;font-family:'Inter',sans-serif;font-size:0.62rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3a3a48;margin-bottom:0.35rem">Password</label>
+      <input type="password" id="tdPass" placeholder="Enter password" style="width:100%;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:10px;color:#f0f0f5;font-family:'Inter',sans-serif;font-size:0.95rem;padding:0.75rem 1rem;outline:none"/>
+    </div>
+    <button onclick="tdLogin()" style="width:100%;font-family:'Inter',sans-serif;font-size:0.88rem;font-weight:500;color:#fff;background:#0A84FF;border:none;padding:0.82rem;border-radius:100px;cursor:pointer;margin-top:0.25rem">Access Dashboard</button>
+    <p id="tdLoginErr" style="display:none;font-family:'Inter',sans-serif;font-size:0.75rem;color:#ff453a;text-align:center;margin-top:0.75rem">Incorrect credentials. Try again.</p>
+  </div>
+</div>
+
+<nav>
+  <div style="display:flex;align-items:center;gap:0.5rem;min-width:0">
+    <div class="logo">D<span>.</span>Media <span style="color:var(--muted);font-weight:300;font-size:0.68rem">/ TD</span></div>
+    <span style="font-size:0.65rem;color:var(--muted);display:flex;align-items:center;gap:0.25rem;white-space:nowrap"><span class="sync-dot loading" id="syncDot"></span><span id="syncTxt">Connecting...</span></span>
+  </div>
+  <div class="nav-r">
+    <button class="nbtn ghost" onclick="openModal('manageOv')">⚙️</button>
+    <button class="nbtn ghost" onclick="showTab('calendar')">📅</button>
+    <button class="nbtn primary" onclick="openTDReport()">📋 Report</button><button class="nbtn ghost" onclick="tdLogout()" style="color:#ff453a;border-color:rgba(255,69,58,0.2)">Exit</button>
+  </div>
+</nav>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" id="tab-today" onclick="showTab('today')">Today</button>
+  <button class="tab" id="tab-transactions" onclick="showTab('transactions')">Transactions</button>
+  <button class="tab" id="tab-calendar" onclick="showTab('calendar')">Calendar</button>
+</div>
+
+<!-- TODAY TAB -->
+<div id="view-today" class="wrap">
+  <div class="summary">
+    <div class="sc b"><div class="sc-l">Buyers</div><div class="sc-v blue" id="sBuyers">—</div><div class="sc-s">Active</div></div>
+    <div class="sc g"><div class="sc-l">Total Advance</div><div class="sc-v green" id="sAdv">—</div><div class="sc-s">Credit</div></div>
+    <div class="sc r"><div class="sc-l">Total Due</div><div class="sc-v red" id="sDue">—</div><div class="sc-s">Outstanding</div></div>
+    <div class="sc"><div class="sc-l">Today Revenue</div><div class="sc-v orange" id="sRev">—</div><div class="sc-s">Billed</div></div>
+  </div>
+  <div class="sec-head">
+    <span class="sec-title">Buyer Accounts</span>
+    <div class="sec-acts">
+      <button class="abtn orange" onclick="resetDaily()">Reset</button>
+      <button class="abtn green" onclick="saveAll()">Save All</button>
+    </div>
+  </div>
+  <div class="tbl">
+    <div class="th-row">
+      <div class="th">Buyer</div><div class="th">Rate</div><div class="th">Balance</div>
+      <div class="th">Calls</div><div class="th">Bill</div><div class="th">New Bal</div><div class="th">Actions</div>
+    </div>
+    <div id="buyerRows"><div class="loading-msg">Loading buyers...</div></div>
+  </div>
+</div>
+
+<!-- TRANSACTIONS TAB -->
+<div id="view-transactions" class="wrap" style="display:none">
+  <div class="sec-head">
+    <span class="sec-title">All Transactions</span>
+    <div class="sec-acts">
+      <select id="txnFilter" onchange="loadTransactions()" style="font-size:0.68rem;background:var(--bg3);border:0.5px solid var(--border);color:var(--muted);padding:0.22rem 0.6rem;border-radius:20px;outline:none;cursor:pointer">
+        <option value="">All Buyers</option>
+      </select>
+    </div>
+  </div>
+  <div class="tbl" id="txnList"><div class="loading-msg">Loading transactions...</div></div>
+</div>
+
+<!-- CALENDAR TAB -->
+<div id="view-calendar" class="wrap" style="display:none">
+  <div class="cal-header">
+    <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+    <span class="cal-month" id="calMonth"></span>
+    <button class="cal-nav" onclick="changeMonth(1)">›</button>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+  <div id="snapshotView" style="display:none"></div>
+</div>
+
+<!-- MODALS -->
+<!-- TD Report -->
+<div class="ov" id="tdOv" onclick="if(event.target===this)closeModal('tdOv')">
+  <div class="md">
+    <div class="md-head"><span class="md-title">📋 TD Report</span><button class="md-close" onclick="closeModal('tdOv')">×</button></div>
+    <div class="md-body"><div class="report-box" id="tdBox"></div><button class="sbtn" style="background:var(--blue)" onclick="copyText('tdBox','tdCopyBtn')" id="tdCopyBtn">Copy → Paste to Telegram</button></div>
+  </div>
+</div>
+
+<!-- Payment -->
+<div class="ov" id="payOv" onclick="if(event.target===this)closeModal('payOv')">
+  <div class="md">
+    <div class="md-head"><span class="md-title">💰 Add Payment — <span id="payName"></span></span><button class="md-close" onclick="closeModal('payOv')">×</button></div>
+    <div class="md-body">
+      <div class="field"><label>Amount Received ($)</label><input type="number" id="payAmt" placeholder="e.g. 2000"/></div>
+      <div class="field"><label>Note (optional)</label><input type="text" id="payNote" placeholder="e.g. USDT TRC20"/></div>
+      <button class="sbtn" style="background:var(--green)" onclick="confirmPay()">Confirm Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Maths -->
+<div class="ov" id="mathsOv" onclick="if(event.target===this)closeModal('mathsOv')">
+  <div class="md">
+    <div class="md-head"><span class="md-title">📊 Maths — <span id="mathsName"></span></span><button class="md-close" onclick="closeModal('mathsOv')">×</button></div>
+    <div class="md-body">
+      <div id="mathsForm">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem">
+          <div class="field"><label>Calls Billed</label><input type="number" id="mCalls" placeholder="e.g. 24"/></div>
+          <div class="field"><label>Payment Rcvd ($)</label><input type="number" id="mPay" placeholder="0 if none"/></div>
+        </div>
+        <div class="field"><label>Replacements</label><input type="number" id="mReplace" placeholder="0"/></div>
+        <button class="sbtn" style="background:var(--blue)" onclick="genMaths()">Generate Report</button>
+      </div>
+      <div id="mathsResult" style="display:none">
+        <div class="report-box" id="mathsBox"></div>
+        <div class="two-btns">
+          <button class="sbtn" style="background:var(--blue)" onclick="copyText('mathsBox','mathsCopyBtn')" id="mathsCopyBtn">Copy for Telegram</button>
+          <button class="sbtn" style="background:var(--bg3);color:var(--muted);border:0.5px solid var(--border)" onclick="resetMathsForm()">Edit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Buyers -->
+<div class="ov" id="manageOv" onclick="if(event.target===this)closeModal('manageOv')">
+  <div class="md">
+    <div class="md-head"><span class="md-title">⚙️ Manage Buyers</span><button class="md-close" onclick="closeModal('manageOv')">×</button></div>
+    <div class="md-body">
+      <div style="background:var(--bg);border:0.5px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1rem;max-height:220px;overflow-y:auto" id="manageList"></div>
+      <div style="background:var(--bg3);border:0.5px solid var(--border);border-radius:10px;padding:1rem">
+        <p style="font-size:0.58rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:0.7rem">Add New Buyer</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.7rem">
+          <div class="field" style="margin:0"><label>Name</label><input type="text" id="newName" placeholder="MIKE"/></div>
+          <div class="field" style="margin:0"><label>Rate ($/call)</label><input type="number" id="newRate" placeholder="54"/></div>
+        </div>
+        <button class="sbtn" style="background:var(--blue)" onclick="addBuyer()">+ Add Buyer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Transaction -->
+<div class="ov" id="editOv" onclick="if(event.target===this)closeModal('editOv')">
+  <div class="md">
+    <div class="md-head"><span class="md-title">✏️ Edit Transaction</span><button class="md-close" onclick="closeModal('editOv')">×</button></div>
+    <div class="md-body">
+      <input type="hidden" id="editTxnId"/>
+      <div class="field"><label>Type</label>
+        <select id="editType">
+          <option value="payment">Payment Received</option>
+          <option value="billing">Calls Billed</option>
+        </select>
+      </div>
+      <div class="field"><label>Amount ($)</label><input type="number" id="editAmt"/></div>
+      <div class="field"><label>Calls (if billing)</label><input type="number" id="editCalls"/></div>
+      <div class="field"><label>Note</label><input type="text" id="editNote"/></div>
+      <button class="sbtn" style="background:var(--blue)" onclick="saveEditTxn()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var SB_URL = 'https://dnhmbnnczssrxecwporv.supabase.co';
+var SB_KEY = 'sb_publishable_VasLui3qHdz4-xZMGjBESg_Nk0nn2Rg';
+
+var DEFAULT_BUYERS = [
+  {name:'JOE',rate:53},{name:'ERIC',rate:54},{name:'KIM',rate:54},
+  {name:'LUCI',rate:54},{name:'KGF',rate:52},{name:'FAIZ',rate:54},{name:'JORDAN',rate:52.5}
+];
+
+var buyers = [];
+var balances = {}; // {name: {advance, due, todayCalls}}
+var curPayBuyer = null;
+var curMathsBuyer = null;
+var calYear, calMonth;
+var datesWithData = [];
+
+// ── SUPABASE ──────────────────────────────────────────────────────────────
+async function sb(method, path, body) {
+  try {
+    var res = await fetch(SB_URL + '/rest/v1' + path, {
+      method: method,
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    var text = await res.text();
+    return { ok: res.ok, status: res.status, data: text ? JSON.parse(text) : [] };
+  } catch(e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+function setSyncStatus(status, msg) {
+  var dot = document.getElementById('syncDot');
+  var txt = document.getElementById('syncTxt');
+  dot.className = 'sync-dot ' + status;
+  txt.textContent = msg;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+async function init() {
+  setSyncStatus('loading', 'Connecting...');
+
+  // Load buyers from localStorage (fast)
+  var sb_local = localStorage.getItem('td_buyers_v3');
+  buyers = sb_local ? JSON.parse(sb_local) : DEFAULT_BUYERS.slice();
+
+  // Load balances from localStorage
+  var bal_local = localStorage.getItem('td_balances_v3');
+  balances = bal_local ? JSON.parse(bal_local) : {};
+
+  // Ensure all buyers have entries
+  buyers.forEach(function(b) {
+    if (!balances[b.name]) balances[b.name] = {advance:0, due:0, todayCalls:0};
+  });
+
+  render();
+
+  // Try to sync with Supabase
+  try {
+    var today = getToday();
+    var res = await sb('GET', '/td_snapshots?snapshot_date=eq.' + today + '&select=*');
+    if (res.ok && res.data && res.data.length > 0) {
+      // Load today's snapshot into balances
+      res.data.forEach(function(row) {
+        if (!balances[row.buyer_name]) balances[row.buyer_name] = {advance:0,due:0,todayCalls:0};
+        balances[row.buyer_name].advance = parseFloat(row.advance) || 0;
+        balances[row.buyer_name].due = parseFloat(row.due) || 0;
+      });
+      saveLocal();
+      render();
+    }
+
+    // Load dates with data for calendar
+    var dres = await sb('GET', '/td_snapshots?select=snapshot_date');
+    if (dres.ok && dres.data) {
+      datesWithData = [...new Set(dres.data.map(function(r){ return r.snapshot_date; }))];
+    }
+
+    setSyncStatus('ok', 'Synced');
+  } catch(e) {
+    setSyncStatus('err', 'Offline mode');
+  }
+
+  // Init calendar
+  var now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function render() {
+  renderRows();
+  renderSummary();
+  updateTxnFilter();
+}
+
+function renderRows() {
+  var html = '';
+  buyers.forEach(function(b) {
+    var bal = balances[b.name] || {advance:0,due:0,todayCalls:0};
+    var balance = (bal.advance||0) - (bal.due||0);
+    var calls = bal.todayCalls || 0;
+    var bill = calls * b.rate;
+    var newBal = balance - bill;
+    html += '<div class="b-row">' +
+      '<div class="bname">' + b.name + '</div>' +
+      '<div class="brate">$' + b.rate + '</div>' +
+      '<div class="bval ' + (balance>=0?'g':'r') + '">' + (balance>=0?'+$':'-$') + Math.abs(balance).toFixed(1) + '</div>' +
+      '<input class="ci" type="number" min="0" value="' + calls + '" onchange="updateCalls(\'' + b.name + '\',this.value)"/>' +
+      '<div class="bval ' + (bill>0?'':'d') + '">$' + bill.toFixed(0) + '</div>' +
+      '<div class="bval ' + (newBal>=0?'g':'r') + '">' + (newBal>=0?'ADV $':'DUE $') + Math.abs(newBal).toFixed(1) + '</div>' +
+      '<div class="bbtns">' +
+        '<button class="pb g" onclick="openPay(\'' + b.name + '\')">+Pay</button>' +
+        '<button class="pb b" onclick="openMaths(\'' + b.name + '\')">Maths</button>' +
+      '</div>' +
+    '</div>';
+  });
+  document.getElementById('buyerRows').innerHTML = html || '<div class="loading-msg">No buyers. Add via ⚙️ Buyers.</div>';
+}
+
+function renderSummary() {
+  var totalAdv=0,totalDue=0,todayRev=0;
+  buyers.forEach(function(b) {
+    var bal = balances[b.name]||{advance:0,due:0,todayCalls:0};
+    var balance = (bal.advance||0)-(bal.due||0);
+    var bill = (bal.todayCalls||0)*b.rate;
+    todayRev += bill;
+    var nb = balance - bill;
+    if(nb>=0) totalAdv+=nb; else totalDue+=Math.abs(nb);
+  });
+  document.getElementById('sBuyers').textContent = buyers.length;
+  document.getElementById('sAdv').textContent = '$'+totalAdv.toFixed(1);
+  document.getElementById('sDue').textContent = '$'+totalDue.toFixed(1);
+  document.getElementById('sRev').textContent = '$'+todayRev.toFixed(0);
+}
+
+// ── CALLS ─────────────────────────────────────────────────────────────────
+function updateCalls(name, val) {
+  if(!balances[name]) balances[name]={advance:0,due:0,todayCalls:0};
+  balances[name].todayCalls = parseFloat(val)||0;
+  renderRows(); renderSummary();
+}
+
+// ── SAVE ALL ──────────────────────────────────────────────────────────────
+async function saveAll() {
+  setSyncStatus('loading', 'Saving...');
+  var today = getToday();
+  var promises = [];
+
+  buyers.forEach(function(b) {
+    var bal = balances[b.name]||{advance:0,due:0,todayCalls:0};
+    var calls = bal.todayCalls||0;
+    if(calls > 0) {
+      var bill = calls * b.rate;
+      var balance = (bal.advance||0)-(bal.due||0);
+      var nb = balance - bill;
+      if(nb>=0){balances[b.name].advance=nb;balances[b.name].due=0;}
+      else{balances[b.name].advance=0;balances[b.name].due=Math.abs(nb);}
+      balances[b.name].todayCalls=0;
+
+      // Save transaction
+      promises.push(sb('POST', '/td_transactions', {
+        txn_date: today, buyer_name: b.name, type: 'billing',
+        amount: bill, calls: calls, note: calls + ' calls @ $' + b.rate
+      }));
+    }
+
+    // Save snapshot
+    promises.push(sb('POST', '/td_snapshots', {
+      snapshot_date: today, buyer_name: b.name,
+      advance: balances[b.name].advance||0,
+      due: balances[b.name].due||0,
+      calls_billed: calls,
+      amount_billed: calls * b.rate
+    }));
+  });
+
+  await Promise.all(promises);
+  saveLocal();
+  render();
+  setSyncStatus('ok', 'Saved ✓');
+  setTimeout(function(){ setSyncStatus('ok','Synced'); }, 3000);
+}
+
+function resetDaily() {
+  buyers.forEach(function(b){if(balances[b.name])balances[b.name].todayCalls=0;});
+  render();
+}
+
+// ── PAYMENT ───────────────────────────────────────────────────────────────
+function openPay(name) {
+  curPayBuyer=name;
+  document.getElementById('payName').textContent=name;
+  document.getElementById('payAmt').value='';
+  document.getElementById('payNote').value='';
+  openModal('payOv');
+}
+
+async function confirmPay() {
+  var amt=parseFloat(document.getElementById('payAmt').value)||0;
+  var note=document.getElementById('payNote').value.trim();
+  if(!amt||amt<=0) return;
+  var orig=amt;
+  var bal=balances[curPayBuyer]||{advance:0,due:0,todayCalls:0};
+  if(bal.due>0){
+    if(amt>=bal.due){amt-=bal.due;bal.due=0;bal.advance+=amt;}
+    else{bal.due-=amt;}
+  } else {bal.advance+=amt;}
+  balances[curPayBuyer]=bal;
+
+  // Save to Supabase
+  await sb('POST', '/td_transactions', {
+    txn_date: getToday(), buyer_name: curPayBuyer, type: 'payment',
+    amount: orig, calls: 0, note: note||'USDT TRC20'
+  });
+
+  saveLocal(); render(); closeModal('payOv');
+  setSyncStatus('ok','Payment saved ✓');
+  setTimeout(function(){ setSyncStatus('ok','Synced'); }, 3000);
+}
+
+// ── MATHS ─────────────────────────────────────────────────────────────────
+function openMaths(name) {
+  curMathsBuyer=name;
+  document.getElementById('mathsName').textContent=name;
+  document.getElementById('mCalls').value=balances[name]?balances[name].todayCalls||'':'';
+  document.getElementById('mPay').value='';
+  document.getElementById('mReplace').value='';
+  document.getElementById('mathsForm').style.display='block';
+  document.getElementById('mathsResult').style.display='none';
+  openModal('mathsOv');
+}
+
+function genMaths() {
+  var name=curMathsBuyer;
+  var buyer=buyers.find(function(b){return b.name===name;});
+  var calls=parseInt(document.getElementById('mCalls').value)||0;
+  var payment=parseFloat(document.getElementById('mPay').value)||0;
+  var replacements=parseInt(document.getElementById('mReplace').value)||0;
+  if(calls===0&&payment===0) return;
+  var bal=balances[name]||{advance:0,due:0};
+  var curBal=(bal.advance||0)-(bal.due||0);
+  var netCalls=calls-replacements;
+  var bill=netCalls*buyer.rate;
+  var balAfterPay=curBal+payment;
+  var finalBal=balAfterPay-bill;
+  var d=new Date();
+  var days=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  var months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  var ds=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()];
+  var r=ds+'\n==========\n'+calls+' BS Billed';
+  if(replacements>0) r+='\n'+replacements+' Replaced — '+netCalls+' Net Billed';
+  r+='\n\n';
+  if(payment>0) r+='ADVANCE — '+curBal.toFixed(1)+'+'+payment.toFixed(0)+'= '+balAfterPay.toFixed(1)+'$\n\n';
+  r+=netCalls+'*'+buyer.rate+'='+bill.toFixed(0)+'\n';
+  var base=payment>0?balAfterPay:curBal;
+  r+=base.toFixed(1)+'-'+bill.toFixed(0)+'='+finalBal.toFixed(1)+'\n\n';
+  r+=(finalBal>=0?'ADVANCE':'DUE')+' — '+Math.abs(finalBal).toFixed(1)+'$';
+  document.getElementById('mathsBox').textContent=r;
+  document.getElementById('mathsForm').style.display='none';
+  document.getElementById('mathsResult').style.display='block';
+}
+
+function resetMathsForm() {
+  document.getElementById('mathsForm').style.display='block';
+  document.getElementById('mathsResult').style.display='none';
+}
+
+// ── TD REPORT ─────────────────────────────────────────────────────────────
+function openTDReport() {
+  var d=new Date();
+  var days=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  var months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  var ds=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()];
+  var advList=[],dueList=[],totalAdv=0,totalDue=0;
+  buyers.forEach(function(b){
+    var bal=balances[b.name]||{advance:0,due:0,todayCalls:0};
+    var balance=(bal.advance||0)-(bal.due||0)-(bal.todayCalls||0)*b.rate;
+    if(balance>=0){advList.push(b.name+' — '+balance.toFixed(1)+'$');totalAdv+=balance;}
+    else{dueList.push(b.name+' — '+Math.abs(balance).toFixed(1)+'$');totalDue+=Math.abs(balance);}
+  });
+  var r=ds+'\nSHIFT OPENING BALANCE\n——\n\nCURRENT ADVANCE\n\n';
+  r+=(advList.length?advList.join('\n'):'None');
+  r+='\n\n——\n\nCURRENT DUE\n\n';
+  r+=(dueList.length?dueList.join('\n'):'None');
+  r+='\n\n——\n\nTOTAL\nADVANCE : '+totalAdv.toFixed(1)+'$\nDUE : '+totalDue.toFixed(1)+'$';
+  document.getElementById('tdBox').textContent=r;
+  openModal('tdOv');
+}
+
+// ── TRANSACTIONS ──────────────────────────────────────────────────────────
+function updateTxnFilter() {
+  var sel=document.getElementById('txnFilter');
+  var cur=sel.value;
+  sel.innerHTML='<option value="">All Buyers</option>'+buyers.map(function(b){return '<option value="'+b.name+'"'+(cur===b.name?' selected':'')+'>'+b.name+'</option>';}).join('');
+}
+
+async function loadTransactions() {
+  var filter=document.getElementById('txnFilter').value;
+  var path='/td_transactions?order=created_at.desc&limit=50';
+  if(filter) path+='&buyer_name=eq.'+filter;
+  document.getElementById('txnList').innerHTML='<div class="loading-msg">Loading...</div>';
+  var res=await sb('GET',path);
+  if(!res.ok||!res.data||!res.data.length){
+    document.getElementById('txnList').innerHTML='<div class="loading-msg">No transactions yet.</div>';
+    return;
+  }
+  var colors={payment:'green',billing:'orange'};
+  var html=res.data.map(function(t){
+    var color=colors[t.type]||'blue';
+    var colorHex={green:'#30d158',orange:'#ff9f0a',blue:'#0A84FF'}[color];
+    var desc=t.type==='payment'?'$'+t.amount+' received':(t.calls||0)+' calls billed — $'+t.amount;
+    return '<div class="txn-row">' +
+      '<div class="txn-left"><div class="txn-dot" style="background:'+colorHex+'"></div>' +
+      '<div class="txn-info"><strong>'+t.buyer_name+'</strong> — '+desc+(t.note?' ('+t.note+')':'')+' <span style="font-size:0.62rem;color:var(--muted2)">'+t.txn_date+'</span></div></div>' +
+      '<div class="txn-right">' +
+        '<button class="del-btn" onclick="editTxn('+JSON.stringify(t).replace(/"/g,"'")+')">Edit</button>' +
+        '<button class="del-btn" onclick="deleteTxn('+t.id+')">Delete</button>' +
+      '</div></div>';
+  }).join('');
+  document.getElementById('txnList').innerHTML=html;
+}
+
+async function deleteTxn(id) {
+  // Get transaction before deleting to reverse its effect
+  var origRes = await sb('GET', '/td_transactions?id=eq.'+id+'&select=*');
+  if (origRes.ok && origRes.data && origRes.data.length) {
+    var orig = origRes.data[0];
+    var buyerName = orig.buyer_name;
+    var bal = balances[buyerName] || {advance:0, due:0, todayCalls:0};
+    var balance = (bal.advance||0) - (bal.due||0);
+
+    // Reverse the transaction effect
+    if (orig.type === 'payment') {
+      balance -= parseFloat(orig.amount)||0;
+    } else if (orig.type === 'billing') {
+      balance += parseFloat(orig.amount)||0;
+    }
+
+    if (balance >= 0) {
+      balances[buyerName].advance = balance;
+      balances[buyerName].due = 0;
+    } else {
+      balances[buyerName].advance = 0;
+      balances[buyerName].due = Math.abs(balance);
+    }
+
+    saveLocal();
+    render();
+    setSyncStatus('ok', 'Balance updated ✓');
+    setTimeout(function(){ setSyncStatus('ok','Synced'); }, 3000);
+  }
+
+  var res = await sb('DELETE', '/td_transactions?id=eq.'+id);
+  if(res.ok) loadTransactions();
+}
+
+function editTxn(t) {
+  document.getElementById('editTxnId').value=t.id;
+  document.getElementById('editType').value=t.type;
+  document.getElementById('editAmt').value=t.amount;
+  document.getElementById('editCalls').value=t.calls||'';
+  document.getElementById('editNote').value=t.note||'';
+  openModal('editOv');
+}
+
+async function saveEditTxn() {
+  var id = document.getElementById('editTxnId').value;
+  var newType = document.getElementById('editType').value;
+  var newAmt = parseFloat(document.getElementById('editAmt').value)||0;
+  var newCalls = parseInt(document.getElementById('editCalls').value)||0;
+  var newNote = document.getElementById('editNote').value;
+
+  // Get original transaction to calculate difference
+  var origRes = await sb('GET', '/td_transactions?id=eq.'+id+'&select=*');
+  if (!origRes.ok || !origRes.data || !origRes.data.length) return;
+  var orig = origRes.data[0];
+  var buyerName = orig.buyer_name;
+  var buyer = buyers.find(function(b){ return b.name === buyerName; });
+
+  // Reverse original effect on balance
+  var bal = balances[buyerName] || {advance:0, due:0, todayCalls:0};
+  var balance = (bal.advance||0) - (bal.due||0);
+
+  if (orig.type === 'payment') {
+    // Reverse original payment
+    balance -= parseFloat(orig.amount)||0;
+  } else if (orig.type === 'billing') {
+    // Reverse original billing
+    balance += parseFloat(orig.amount)||0;
+  }
+
+  // Apply new effect
+  if (newType === 'payment') {
+    balance += newAmt;
+  } else if (newType === 'billing') {
+    balance -= newAmt;
+  }
+
+  // Update balance
+  if (balance >= 0) {
+    balances[buyerName].advance = balance;
+    balances[buyerName].due = 0;
+  } else {
+    balances[buyerName].advance = 0;
+    balances[buyerName].due = Math.abs(balance);
+  }
+
+  // Save updated transaction
+  await sb('PATCH', '/td_transactions?id=eq.'+id, {
+    type: newType, amount: newAmt, calls: newCalls, note: newNote
+  });
+
+  // Save updated snapshot
+  await sb('POST', '/td_snapshots', {
+    snapshot_date: getToday(), buyer_name: buyerName,
+    advance: balances[buyerName].advance,
+    due: balances[buyerName].due,
+    calls_billed: 0, amount_billed: 0
+  });
+
+  saveLocal();
+  render();
+  closeModal('editOv');
+  loadTransactions();
+  setSyncStatus('ok', 'Balance recalculated ✓');
+  setTimeout(function(){ setSyncStatus('ok','Synced'); }, 3000);
+}
+
+// ── CALENDAR ──────────────────────────────────────────────────────────────
+function renderCalendar() {
+  var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonth').textContent=months[calMonth]+' '+calYear;
+  var days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  var html=days.map(function(d){return '<div class="cal-day-label">'+d+'</div>';}).join('');
+  var first=new Date(calYear,calMonth,1).getDay();
+  for(var i=0;i<first;i++) html+='<div class="cal-day empty"></div>';
+  var daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  var today=new Date();
+  for(var d=1;d<=daysInMonth;d++){
+    var dateStr=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    var isToday=d===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear();
+    var hasData=datesWithData.indexOf(dateStr)>=0;
+    var cls='cal-day'+(isToday?' today':'')+(hasData?' has-data':'');
+    html+='<div class="'+cls+'" onclick="loadSnapshot(\''+dateStr+'\')">'+d+'</div>';
+  }
+  document.getElementById('calGrid').innerHTML=html;
+}
+
+function changeMonth(dir) {
+  calMonth+=dir;
+  if(calMonth<0){calMonth=11;calYear--;}
+  if(calMonth>11){calMonth=0;calYear++;}
+  renderCalendar();
+  document.getElementById('snapshotView').style.display='none';
+}
+
+async function loadSnapshot(date) {
+  var res=await sb('GET','/td_snapshots?snapshot_date=eq.'+date+'&select=*&order=buyer_name.asc');
+  var sv=document.getElementById('snapshotView');
+  if(!res.ok||!res.data||!res.data.length){
+    sv.innerHTML='<div style="text-align:center;padding:1.5rem;font-size:0.78rem;color:var(--muted)">No data saved for '+date+'</div>';
+    sv.style.display='block';
+
+    // Highlight selected day
+    document.querySelectorAll('.cal-day').forEach(function(el){el.classList.remove('selected');});
+    var d=parseInt(date.split('-')[2]);
+    document.querySelectorAll('.cal-day').forEach(function(el){if(parseInt(el.textContent)===d&&!el.classList.contains('empty'))el.classList.add('selected');});
+    return;
+  }
+  var totalAdv=0,totalDue=0;
+  res.data.forEach(function(r){
+    var bal=(r.advance||0)-(r.due||0);
+    if(bal>=0)totalAdv+=bal;else totalDue+=Math.abs(bal);
+  });
+  var html='<div class="snapshot-box"><div class="snap-date">'+date+' — Snapshot</div>';
+  res.data.forEach(function(r){
+    var bal=(r.advance||0)-(r.due||0);
+    var balClass=bal>=0?'g':'r';
+    var balLabel=bal>=0?'ADV':'DUE';
+    html+='<div class="snap-row">' +
+      '<span class="snap-name">'+r.buyer_name+'</span>' +
+      '<div class="snap-details">' +
+        (r.calls_billed>0?'<span class="snap-val">'+r.calls_billed+' calls — $'+parseFloat(r.amount_billed||0).toFixed(0)+'</span>':'') +
+        '<span class="snap-val '+balClass+'">'+balLabel+' $'+Math.abs(bal).toFixed(1)+'</span>' +
+      '</div>' +
+    '</div>';
+  });
+  html+='<div style="margin-top:0.75rem;padding-top:0.75rem;border-top:0.5px solid var(--border);display:flex;justify-content:space-between">' +
+    '<span style="font-size:0.72rem;color:var(--muted)">Total Advance: <strong style="color:var(--green)">$'+totalAdv.toFixed(1)+'</strong></span>' +
+    '<span style="font-size:0.72rem;color:var(--muted)">Total Due: <strong style="color:var(--red)">$'+totalDue.toFixed(1)+'</strong></span>' +
+  '</div></div>';
+  sv.innerHTML=html;
+  sv.style.display='block';
+
+  // Highlight selected
+  document.querySelectorAll('.cal-day').forEach(function(el){el.classList.remove('selected');});
+  var dayNum=parseInt(date.split('-')[2]);
+  document.querySelectorAll('.cal-day').forEach(function(el){
+    if(parseInt(el.textContent)===dayNum&&!el.classList.contains('empty'))el.classList.add('selected');
+  });
+}
+
+// ── MANAGE BUYERS ─────────────────────────────────────────────────────────
+function renderManage() {
+  var html=buyers.map(function(b,i){
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:0.6rem 1rem;border-bottom:0.5px solid var(--border)">' +
+      '<div><span style="font-size:0.8rem;font-weight:500;color:#fff">'+b.name+'</span><span style="font-size:0.7rem;color:var(--muted);margin-left:0.5rem">$'+b.rate+'/call</span></div>' +
+      '<button onclick="removeBuyer('+i+')" style="font-size:0.62rem;color:var(--red);background:rgba(255,69,58,0.08);border:0.5px solid rgba(255,69,58,0.15);padding:0.18rem 0.5rem;border-radius:20px;cursor:pointer">Remove</button>' +
+    '</div>';
+  }).join('');
+  document.getElementById('manageList').innerHTML=html||'<div style="padding:0.85rem;font-size:0.75rem;color:var(--muted)">No buyers.</div>';
+}
+
+function addBuyer() {
+  var name=document.getElementById('newName').value.trim().toUpperCase();
+  var rate=parseFloat(document.getElementById('newRate').value)||0;
+  if(!name||!rate) return;
+  if(buyers.find(function(b){return b.name===name;})) return;
+  buyers.push({name:name,rate:rate});
+  balances[name]={advance:0,due:0,todayCalls:0};
+  document.getElementById('newName').value='';
+  document.getElementById('newRate').value='';
+  saveLocal(); render(); renderManage();
+}
+
+function removeBuyer(idx) {
+  buyers.splice(idx,1);
+  saveLocal(); render(); renderManage();
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────
+function showTab(name) {
+  ['today','transactions','calendar'].forEach(function(t){
+    document.getElementById('view-'+t).style.display='none';
+    document.getElementById('tab-'+t).classList.remove('active');
+  });
+  document.getElementById('view-'+name).style.display='block';
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='transactions') loadTransactions();
+  if(name==='calendar') renderCalendar();
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function getToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function saveLocal(){localStorage.setItem('td_buyers_v3',JSON.stringify(buyers));localStorage.setItem('td_balances_v3',JSON.stringify(balances));}
+function openModal(id){document.getElementById(id).classList.add('open');if(id==='manageOv')renderManage();}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function copyText(boxId,btnId){
+  var text=document.getElementById(boxId).textContent;
+  var btn=document.getElementById(btnId);
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){btn.textContent='✓ Copied!';setTimeout(function(){btn.textContent=btn.textContent;},2500);});}
+    else{var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);btn.textContent='✓ Copied!';setTimeout(function(){btn.textContent='Copy for Telegram';},2500);}
+  }catch(e){btn.textContent='Select & copy manually';}
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){['tdOv','payOv','mathsOv','manageOv','editOv'].forEach(closeModal);}});
+
+// ── TD LOGIN ──────────────────────────────────────────────────────────────
+// Credentials — change these to your own
+var TD_USERS = [
+  {username: 'doradomedia', password: 'Dorado@786'},
+  {username: 'supportdorado', password: 'Dorado@786'}
+];
+
+function tdLogin() {
+  var user = document.getElementById('tdUser').value.trim().toLowerCase();
+  var pass = document.getElementById('tdPass').value;
+  var err = document.getElementById('tdLoginErr');
+  var valid = TD_USERS.find(function(u){ return u.username === user && u.password === pass; });
+  if (valid) {
+    sessionStorage.setItem('td_auth', '1');
+    document.getElementById('tdLogin').style.display = 'none';
+    err.style.display = 'none';
+    init();
+  } else {
+    err.style.display = 'block';
+    document.getElementById('tdPass').value = '';
+  }
+}
+
+function tdLogout() {
+  sessionStorage.removeItem('td_auth');
+  location.reload();
+}
+
+// Check auth on load
+if (sessionStorage.getItem('td_auth') === '1') {
+  document.getElementById('tdLogin').style.display = 'none';
+  init();
+}
+
+// Enter key on login
+document.getElementById('tdPass').addEventListener('keydown', function(e){
+  if(e.key==='Enter') tdLogin();
+});
+document.getElementById('tdUser').addEventListener('keydown', function(e){
+  if(e.key==='Enter') document.getElementById('tdPass').focus();
+});
+</script>
+<div style="position:relative;z-index:1;text-align:center;padding:1.5rem;border-top:0.5px solid rgba(255,255,255,0.06);margin-top:1rem"><span style="font-size:0.68rem;color:#3a3a48">© 2025 D Media — Internal Use Only</span></div>
+</body>
+</html>

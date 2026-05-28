@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Media — The Call Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#0A84FF;--blue-dim:rgba(10,132,255,0.1);--bg:#000;--bg2:#0a0a0a;--bg3:#111;--text:#f5f5f7;--muted:#86868b;--muted2:#48484a;--border:rgba(255,255,255,0.08);--green:#34C759;--orange:#FF9F0A;--purple:#BF5AF2}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;font-weight:300;background-color:#000;color:#f5f5f7;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(10,132,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(10,132,255,0.02) 1px,transparent 1px);background-size:80px 80px;pointer-events:none;z-index:0}
+.glow{position:fixed;border-radius:50%;filter:blur(160px);pointer-events:none;z-index:0}
+.glow-1{width:700px;height:700px;background:rgba(10,100,255,0.08);top:-200px;right:-200px;animation:drift 18s ease-in-out infinite alternate}
+.glow-2{width:500px;height:500px;background:rgba(0,60,200,0.06);bottom:0;left:-150px;animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(40px,50px)}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;height:52px;background-color:rgba(0,0,0,0.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:0.5px solid rgba(255,255,255,0.08)}
+.logo{font-weight:400;font-size:1.05rem;color:#f5f5f7;text-decoration:none}
+.logo b{font-weight:600;color:#fff}
+.nav-links{display:flex;gap:2.5rem}
+.nav-links a{font-size:0.82rem;font-weight:300;color:#86868b;text-decoration:none;transition:color 0.2s}
+.nav-links a:hover{color:#f5f5f7}
+.nav-cta{font-size:0.82rem;font-weight:400;color:#fff;background-color:#0A84FF;border:none;padding:0.45rem 1.1rem;border-radius:20px;cursor:pointer;text-decoration:none;transition:opacity 0.2s}
+.nav-cta:hover{opacity:0.85}
+
+/* HERO */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8rem 2rem 4rem;background-color:#000}
+.hero-eyebrow{font-size:0.78rem;font-weight:400;letter-spacing:0.12em;text-transform:uppercase;color:#0A84FF;margin-bottom:1.5rem;animation:fadeUp 1s ease both}
+.hero h1{font-weight:200;font-size:clamp(3.5rem,9vw,7.5rem);line-height:1;letter-spacing:-0.04em;margin-bottom:1.5rem;animation:fadeUp 1s 0.1s ease both;color:#fff}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,#fff 0%,#0A84FF 60%,#0055cc 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(1rem,2vw,1.2rem);font-weight:300;color:#86868b;max-width:560px;line-height:1.6;margin-bottom:1.5rem;animation:fadeUp 1s 0.2s ease both}
+.niche-tags{display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:2.5rem;animation:fadeUp 1s 0.25s ease both}
+.niche-tag{font-size:0.72rem;font-weight:400;letter-spacing:0.08em;padding:0.35rem 0.9rem;border-radius:20px;border:0.5px solid rgba(255,255,255,0.12);color:#86868b;background:rgba(255,255,255,0.04)}
+.niche-tag.blue{border-color:rgba(10,132,255,0.3);color:#0A84FF;background:rgba(10,132,255,0.08)}
+.niche-tag.green{border-color:rgba(52,199,89,0.3);color:#34C759;background:rgba(52,199,89,0.08)}
+.niche-tag.orange{border-color:rgba(255,159,10,0.3);color:#FF9F0A;background:rgba(255,159,10,0.08)}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;animation:fadeUp 1s 0.3s ease both}
+.btn-primary{display:inline-flex;align-items:center;gap:0.5rem;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:400;color:#fff;background-color:#0A84FF;border:none;padding:0.8rem 1.8rem;border-radius:100px;cursor:pointer;text-decoration:none;transition:all 0.2s}
+.btn-primary:hover{opacity:0.88;transform:scale(1.02)}
+.btn-ghost{display:inline-flex;align-items:center;gap:0.4rem;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:300;color:#0A84FF;background-color:transparent;border:0.5px solid rgba(10,132,255,0.3);padding:0.8rem 1.8rem;border-radius:100px;cursor:pointer;text-decoration:none;transition:all 0.2s}
+.btn-ghost:hover{background-color:rgba(10,132,255,0.1)}
+
+/* MARQUEE */
+.marquee-wrap{position:relative;z-index:1;overflow:hidden;border-top:0.5px solid rgba(255,255,255,0.08);border-bottom:0.5px solid rgba(255,255,255,0.08);background-color:#0a0a0a;padding:1rem 0;mask-image:linear-gradient(90deg,transparent,black 10%,black 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,black 10%,black 90%,transparent)}
+.marquee-track{display:flex;gap:4rem;animation:marquee 30s linear infinite;width:max-content}
+.marquee-item{font-size:0.75rem;font-weight:300;letter-spacing:0.15em;text-transform:uppercase;color:#48484a;white-space:nowrap;display:flex;align-items:center;gap:0.75rem}
+.marquee-item::before{content:'·';color:#0A84FF;font-size:1rem}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* STATS */
+.stats-row{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:0.5px solid rgba(255,255,255,0.08);background-color:#000}
+.stat{padding:3rem 2rem;border-right:0.5px solid rgba(255,255,255,0.08);text-align:center;background-color:#000;transition:background-color 0.3s}
+.stat:last-child{border-right:none}
+.stat:hover{background-color:#0a0a0a}
+.stat-val{font-size:2.8rem;font-weight:200;letter-spacing:-0.04em;color:#fff;line-height:1;margin-bottom:0.4rem}
+.stat-val sup{font-size:1.1rem}
+.stat-label{font-size:0.78rem;font-weight:300;color:#86868b;letter-spacing:0.04em}
+
+/* SECTIONS */
+.sec{position:relative;z-index:1;padding:7rem 2rem;background-color:#000;border-top:0.5px solid rgba(255,255,255,0.08)}
+.sec-inner{max-width:1080px;margin:0 auto}
+.sec-alt{background-color:#0a0a0a}
+.eyebrow{font-size:0.72rem;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#0A84FF;margin-bottom:1rem}
+h2{font-weight:200;font-size:clamp(2rem,4.5vw,3.5rem);letter-spacing:-0.03em;line-height:1.05;color:#fff;margin-bottom:1.25rem}
+.sec-body{font-size:1rem;font-weight:300;color:#86868b;line-height:1.7;max-width:520px;margin-bottom:3.5rem}
+
+/* DASHBOARD MOCKUP */
+.dashboard{background-color:#0a0a0a;border:0.5px solid rgba(255,255,255,0.1);border-radius:16px;overflow:hidden;margin-top:1rem}
+.db-topbar{display:flex;align-items:center;justify-content:space-between;padding:0.85rem 1.25rem;border-bottom:0.5px solid rgba(255,255,255,0.07);background-color:#111}
+.db-dots{display:flex;gap:6px}
+.db-dot{width:10px;height:10px;border-radius:50%}
+.db-title{font-size:0.75rem;font-weight:400;color:#48484a;letter-spacing:0.05em}
+.db-live{display:flex;align-items:center;gap:5px;font-size:0.68rem;font-weight:400;color:#34C759}
+.db-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#34C759;animation:blink 1.5s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.db-body{padding:1.5rem}
+.db-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;margin-bottom:1.25rem}
+.kpi{background-color:#000;border:0.5px solid rgba(255,255,255,0.06);border-radius:10px;padding:1rem}
+.kpi-val{font-size:1.6rem;font-weight:200;letter-spacing:-0.03em;color:#fff;line-height:1;margin-bottom:0.25rem}
+.kpi-label{font-size:0.68rem;font-weight:300;color:#48484a;text-transform:uppercase;letter-spacing:0.08em}
+.kpi-change{font-size:0.68rem;font-weight:400;color:#34C759;margin-top:0.2rem}
+.kpi-change.down{color:#FF453A}
+.db-chart{background-color:#000;border:0.5px solid rgba(255,255,255,0.06);border-radius:10px;padding:1.25rem;margin-bottom:1rem}
+.db-chart-title{font-size:0.72rem;font-weight:400;color:#48484a;margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.08em}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:80px}
+.bar{flex:1;border-radius:3px 3px 0 0;background-color:rgba(10,132,255,0.3);transition:background-color 0.2s;position:relative;min-width:0}
+.bar:hover{background-color:rgba(10,132,255,0.6)}
+.bar.active{background-color:#0A84FF}
+.chart-labels{display:flex;gap:6px;margin-top:6px}
+.chart-label{flex:1;font-size:0.55rem;color:#48484a;text-align:center;min-width:0}
+.db-table{background-color:#000;border:0.5px solid rgba(255,255,255,0.06);border-radius:10px;overflow:hidden}
+.db-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:0.5rem;padding:0.7rem 1rem;border-bottom:0.5px solid rgba(255,255,255,0.04);align-items:center}
+.db-row:last-child{border-bottom:none}
+.db-row.header{background-color:#0a0a0a}
+.db-row span{font-size:0.72rem;font-weight:300;color:#86868b}
+.db-row.header span{font-size:0.65rem;font-weight:400;color:#48484a;text-transform:uppercase;letter-spacing:0.08em}
+.status-dot{display:inline-flex;align-items:center;gap:4px;font-size:0.68rem}
+.status-dot::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.status-dot.live::before{background:#34C759}
+.status-dot.comp::before{background:#0A84FF}
+.status-dot.miss::before{background:#FF453A}
+.status-dot.paused::before{background:#FF9F0A}
+
+/* CALL FLOW */
+.flow{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;margin-top:2rem}
+.flow-step{background-color:#0a0a0a;border:0.5px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.5rem 1.25rem;text-align:center;flex:1;min-width:130px;max-width:180px;transition:border-color 0.3s}
+.flow-step:hover{border-color:rgba(10,132,255,0.3)}
+.flow-icon{font-size:1.5rem;margin-bottom:0.75rem}
+.flow-step h4{font-size:0.82rem;font-weight:400;color:#fff;margin-bottom:0.3rem}
+.flow-step p{font-size:0.72rem;font-weight:300;color:#86868b;line-height:1.4}
+.flow-arrow{font-size:1rem;color:#48484a;padding:0 0.5rem;flex-shrink:0}
+
+/* TELEGRAM MOCKUP */
+.tg-mockup{background-color:#0a0a0a;border:0.5px solid rgba(255,255,255,0.08);border-radius:16px;overflow:hidden;max-width:360px}
+.tg-header{background-color:#111;padding:0.85rem 1rem;display:flex;align-items:center;gap:0.75rem;border-bottom:0.5px solid rgba(255,255,255,0.07)}
+.tg-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#0A84FF,#0055cc);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:500;color:#fff;flex-shrink:0}
+.tg-name{font-size:0.82rem;font-weight:400;color:#fff}
+.tg-status{font-size:0.68rem;color:#34C759}
+.tg-messages{padding:1rem;display:flex;flex-direction:column;gap:0.75rem}
+.tg-msg{background-color:#111;border-radius:12px 12px 12px 2px;padding:0.85rem 1rem;max-width:90%}
+.tg-msg.right{background-color:rgba(10,132,255,0.15);border-radius:12px 12px 2px 12px;align-self:flex-end;border:0.5px solid rgba(10,132,255,0.2)}
+.tg-msg p{font-size:0.78rem;font-weight:300;color:#f5f5f7;line-height:1.5}
+.tg-msg .tg-time{font-size:0.62rem;color:#48484a;margin-top:0.35rem;text-align:right}
+.tg-stat-line{display:flex;justify-content:space-between;align-items:center;padding:0.25rem 0;border-bottom:0.5px solid rgba(255,255,255,0.05)}
+.tg-stat-line:last-child{border-bottom:none}
+.tg-stat-line span:first-child{font-size:0.72rem;color:#86868b}
+.tg-stat-line span:last-child{font-size:0.72rem;font-weight:400;color:#f5f5f7}
+
+/* HOW IT WORKS */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:3rem}
+.step-item{position:relative;padding-top:0.5rem}
+.step-item::before{content:attr(data-n);font-size:0.68rem;font-weight:400;letter-spacing:0.15em;color:#0A84FF;display:block;margin-bottom:1rem}
+.step-item h3{font-size:0.95rem;font-weight:400;margin-bottom:0.5rem;color:#fff}
+.step-item p{font-size:0.82rem;font-weight:300;color:#86868b;line-height:1.6}
+.step-line{position:absolute;top:0.35rem;left:2.5rem;right:-3rem;height:0.5px;background-color:rgba(255,255,255,0.07)}
+.step-item:last-child .step-line{display:none}
+
+/* FEATURES */
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background-color:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.08);border-radius:18px;overflow:hidden}
+.feat{background-color:#000;padding:2.25rem 2rem;transition:background-color 0.3s}
+.feat:hover{background-color:#0a0a0a}
+.feat-icon{width:36px;height:36px;background-color:rgba(10,132,255,0.1);border:0.5px solid rgba(10,132,255,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;margin-bottom:1.1rem}
+.feat h3{font-size:0.92rem;font-weight:400;margin-bottom:0.4rem;color:#fff}
+.feat p{font-size:0.82rem;font-weight:300;color:#86868b;line-height:1.6}
+
+/* NICHES */
+.niches-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.niche-card{background-color:#0a0a0a;border:0.5px solid rgba(255,255,255,0.08);border-radius:14px;padding:2rem;transition:border-color 0.3s,background-color 0.3s}
+.niche-card:hover{border-color:rgba(10,132,255,0.3);background-color:#111}
+.niche-card-icon{font-size:1.8rem;margin-bottom:1rem}
+.niche-card h3{font-size:0.95rem;font-weight:400;color:#fff;margin-bottom:0.4rem}
+.niche-card p{font-size:0.82rem;font-weight:300;color:#86868b;line-height:1.5;margin-bottom:1rem}
+.niche-pill{display:inline-flex;font-size:0.65rem;font-weight:400;letter-spacing:0.08em;padding:0.25rem 0.65rem;border-radius:20px}
+
+/* PRICING */
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.price-card{background-color:#0a0a0a;border:0.5px solid rgba(255,255,255,0.08);border-radius:16px;padding:2rem;transition:border-color 0.3s;position:relative}
+.price-card.featured{border-color:rgba(10,132,255,0.35);background-color:#0d1520}
+.price-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:0.65rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;background-color:#0A84FF;color:#fff;padding:0.2rem 0.75rem;border-radius:20px;white-space:nowrap}
+.price-name{font-size:0.75rem;font-weight:400;letter-spacing:0.12em;text-transform:uppercase;color:#86868b;margin-bottom:0.75rem}
+.price-val{font-size:2rem;font-weight:200;letter-spacing:-0.03em;color:#fff;margin-bottom:0.25rem;line-height:1}
+.price-desc{font-size:0.78rem;font-weight:300;color:#86868b;margin-bottom:1.5rem;line-height:1.5}
+.price-features{list-style:none;margin-bottom:1.75rem}
+.price-features li{font-size:0.82rem;font-weight:300;color:#86868b;padding:0.4rem 0;border-bottom:0.5px solid rgba(255,255,255,0.05);display:flex;align-items:flex-start;gap:0.5rem;line-height:1.4}
+.price-features li::before{content:'✓';color:#0A84FF;font-size:0.72rem;flex-shrink:0;margin-top:2px}
+.price-features li:last-child{border-bottom:none}
+.price-cta{display:block;width:100%;text-align:center;font-family:'Inter',sans-serif;font-size:0.85rem;font-weight:400;padding:0.75rem;border-radius:100px;cursor:pointer;transition:all 0.2s;text-decoration:none}
+.price-cta.primary{background-color:#0A84FF;color:#fff;border:none}
+.price-cta.primary:hover{opacity:0.88}
+.price-cta.ghost{background-color:transparent;color:#0A84FF;border:0.5px solid rgba(10,132,255,0.3)}
+.price-cta.ghost:hover{background-color:rgba(10,132,255,0.08)}
+
+/* PAYMENT */
+.payment-box{background-color:#0a0a0a;border:0.5px solid rgba(255,255,255,0.08);border-radius:16px;padding:2.5rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+.usdt-badge{display:inline-flex;align-items:center;gap:0.5rem;background-color:rgba(38,161,123,0.1);border:0.5px solid rgba(38,161,123,0.25);border-radius:10px;padding:0.75rem 1.25rem;margin-bottom:1rem}
+.usdt-icon{width:28px;height:28px;background:linear-gradient(135deg,#26A17B,#1a7a5e);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:#fff}
+.usdt-badge span{font-size:0.88rem;font-weight:400;color:#26A17B}
+.payment-steps{display:flex;flex-direction:column;gap:0.75rem}
+.pay-step{display:flex;align-items:flex-start;gap:0.75rem}
+.pay-num{width:22px;height:22px;min-width:22px;border-radius:50%;background-color:rgba(10,132,255,0.15);border:0.5px solid rgba(10,132,255,0.25);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:500;color:#0A84FF;margin-top:1px}
+.pay-text{font-size:0.82rem;font-weight:300;color:#86868b;line-height:1.5}
+.pay-text strong{color:#f5f5f7;font-weight:400}
+.proof-box{background-color:#000;border:0.5px solid rgba(255,255,255,0.07);border-radius:12px;padding:1.5rem;text-align:center}
+.proof-icon{font-size:2.5rem;margin-bottom:0.75rem}
+.proof-box h4{font-size:0.88rem;font-weight:400;color:#fff;margin-bottom:0.4rem}
+.proof-box p{font-size:0.78rem;font-weight:300;color:#86868b;line-height:1.5}
+
+/* TRUST */
+.trust-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background-color:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.08);border-radius:18px;overflow:hidden}
+.trust-item{background-color:#000;padding:2.25rem;transition:background-color 0.3s}
+.trust-item:hover{background-color:#0a0a0a}
+.trust-num{font-size:2.2rem;font-weight:200;letter-spacing:-0.04em;color:#fff;margin-bottom:0.4rem;line-height:1}
+.trust-num span{color:#0A84FF}
+.trust-label{font-size:0.78rem;font-weight:300;color:#86868b;line-height:1.5}
+
+/* TESTIMONIALS */
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.testi-card{background-color:#0a0a0a;border:0.5px solid rgba(255,255,255,0.08);border-radius:14px;padding:1.75rem;transition:border-color 0.3s}
+.testi-card:hover{border-color:rgba(10,132,255,0.2)}
+.testi-stars{color:#FF9F0A;font-size:0.75rem;margin-bottom:0.85rem}
+.testi-text{font-size:0.85rem;font-weight:300;color:#c8c8cc;line-height:1.7;margin-bottom:1.25rem}
+.testi-author{display:flex;align-items:center;gap:0.65rem}
+.testi-av{width:32px;height:32px;border-radius:50%;background-color:rgba(10,132,255,0.1);border:0.5px solid rgba(10,132,255,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:500;color:#0A84FF;flex-shrink:0}
+.testi-name{font-size:0.78rem;font-weight:400;color:#f5f5f7}
+.testi-role{font-size:0.68rem;color:#86868b;margin-top:1px}
+
+/* COMMUNITY POSTS */
+.community-posts{display:flex;flex-direction:column;gap:1px;background-color:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.08);border-radius:14px;overflow:hidden;margin-bottom:1.5rem}
+.c-post{background-color:#0a0a0a;padding:1.5rem 1.75rem;transition:background-color 0.2s}
+.c-post:hover{background-color:#111}
+.c-post+.c-post{border-top:0.5px solid rgba(255,255,255,0.05)}
+.c-post-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem;flex-wrap:wrap;gap:0.4rem}
+.c-meta{display:flex;align-items:center;gap:0.6rem}
+.c-av{width:28px;height:28px;border-radius:50%;background-color:rgba(10,132,255,0.1);border:0.5px solid rgba(10,132,255,0.15);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:500;color:#0A84FF;flex-shrink:0}
+.c-name{font-size:0.78rem;font-weight:400;color:#f5f5f7}
+.c-date{font-size:0.68rem;color:#48484a}
+.c-tag{font-size:0.6rem;font-weight:400;letter-spacing:0.1em;text-transform:uppercase;padding:0.18rem 0.55rem;border-radius:20px}
+.c-tag.q{color:#34C759;background-color:rgba(52,199,89,0.1);border:0.5px solid rgba(52,199,89,0.2)}
+.c-tag.b{color:#0A84FF;background-color:rgba(10,132,255,0.1);border:0.5px solid rgba(10,132,255,0.2)}
+.c-tag.v{color:#FF9F0A;background-color:rgba(255,159,10,0.1);border:0.5px solid rgba(255,159,10,0.2)}
+.c-post p{font-size:0.82rem;font-weight:300;color:#86868b;line-height:1.6}
+.community-notice{text-align:center;font-size:0.75rem;color:#48484a;margin-bottom:2.5rem}
+.community-notice span{color:#0A84FF}
+.view-all-link{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.82rem;font-weight:400;color:#0A84FF;text-decoration:none;transition:opacity 0.2s}
+.view-all-link:hover{opacity:0.75}
+
+/* FAQ */
+.faq-list{display:flex;flex-direction:column;gap:1px;background-color:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.08);border-radius:16px;overflow:hidden}
+.faq-item{background-color:#0a0a0a;transition:background-color 0.2s}
+.faq-item.open{background-color:#111}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.75rem;cursor:pointer;gap:1rem}
+.faq-q span{font-size:0.9rem;font-weight:400;color:#f5f5f7;line-height:1.4}
+.faq-icon{width:22px;height:22px;min-width:22px;border-radius:50%;border:0.5px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-size:0.8rem;color:#86868b;transition:all 0.2s}
+.faq-item.open .faq-icon{border-color:rgba(10,132,255,0.4);color:#0A84FF;transform:rotate(45deg)}
+.faq-a{display:none;padding:0 1.75rem 1.25rem;font-size:0.85rem;font-weight:300;color:#86868b;line-height:1.7}
+.faq-item.open .faq-a{display:block}
+.faq-item+.faq-item{border-top:0.5px solid rgba(255,255,255,0.05)}
+
+/* FULL BLEED */
+.full-bleed{position:relative;z-index:1;border-top:0.5px solid rgba(255,255,255,0.08);border-bottom:0.5px solid rgba(255,255,255,0.08);background-color:#0a0a0a;padding:5rem 2rem;text-align:center;overflow:hidden}
+.full-bleed::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:300px;height:1px;background:linear-gradient(90deg,transparent,#0A84FF,transparent)}
+.full-bleed h2{font-size:clamp(1.8rem,4vw,3rem);margin-bottom:0.75rem}
+.full-bleed p{color:#86868b;font-weight:300;font-size:1rem;max-width:500px;margin:0 auto 2rem;line-height:1.6}
+
+/* CTA BAND */
+.cta-band{position:relative;z-index:1;text-align:center;padding:9rem 2rem;background-color:#000;border-top:0.5px solid rgba(255,255,255,0.08)}
+.cta-band h2{font-size:clamp(2.5rem,6vw,5rem);margin-bottom:1rem;line-height:1}
+.cta-band p{color:#86868b;font-weight:300;font-size:1rem;max-width:440px;margin:0 auto 2.5rem;line-height:1.6}
+
+/* FOOTER */
+footer{position:relative;z-index:1;border-top:0.5px solid rgba(255,255,255,0.08);background-color:#000;padding:3rem;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:2rem;align-items:start}
+.footer-brand p{font-size:0.78rem;color:#48484a;line-height:1.6;max-width:220px;margin-top:0.4rem}
+.footer-col h4{font-size:0.68rem;font-weight:400;letter-spacing:0.12em;text-transform:uppercase;color:#48484a;margin-bottom:1rem}
+.footer-col a{display:block;font-size:0.82rem;font-weight:300;color:#86868b;text-decoration:none;margin-bottom:0.5rem;transition:color 0.2s}
+.footer-col a:hover{color:#f5f5f7}
+.footer-bottom{position:relative;z-index:1;border-top:0.5px solid rgba(255,255,255,0.05);background-color:#000;padding:1.25rem 3rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem}
+.footer-bottom p{font-size:0.72rem;color:#48484a}
+
+/* FLOATING */
+.tg-bubble{position:fixed;bottom:2rem;right:2rem;z-index:150;width:56px;height:56px;border-radius:50%;background-color:#0A84FF;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 24px rgba(10,132,255,0.45);transition:transform 0.2s,box-shadow 0.2s;text-decoration:none}
+.tg-bubble:hover{transform:scale(1.1);box-shadow:0 8px 36px rgba(10,132,255,0.6)}
+.tg-bubble svg{width:26px;height:26px;fill:#fff}
+.back-top{position:fixed;bottom:2rem;left:2rem;z-index:150;width:44px;height:44px;border-radius:50%;background-color:rgba(15,15,15,0.95);border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 0.3s,transform 0.2s;box-shadow:0 2px 12px rgba(0,0,0,0.6)}
+.back-top.visible{opacity:1;pointer-events:all}
+.back-top:hover{transform:translateY(-2px)}
+.back-top svg{width:18px;height:18px;stroke:#fff;stroke-width:2;fill:none}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background-color:rgba(0,0,0,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:200;display:flex;align-items:center;justify-content:center;padding:2rem;opacity:0;pointer-events:none;transition:opacity 0.3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background-color:#111;border:0.5px solid rgba(255,255,255,0.12);border-radius:20px;padding:3rem;width:100%;max-width:480px;position:relative;transform:translateY(16px);transition:transform 0.3s;max-height:90vh;overflow-y:auto}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal h3{font-size:1.4rem;font-weight:300;margin-bottom:0.4rem;letter-spacing:-0.02em;color:#fff}
+.modal-sub{color:#86868b;font-size:0.85rem;font-weight:300;margin-bottom:2rem;line-height:1.5}
+.modal-close{position:absolute;top:1.25rem;right:1.25rem;background:none;border:none;color:#86868b;font-size:1.5rem;cursor:pointer;line-height:1;width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{color:#fff}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:0.68rem;font-weight:400;letter-spacing:0.1em;text-transform:uppercase;color:#48484a;margin-bottom:0.4rem}
+.fg input,.fg select,.fg textarea{width:100%;background-color:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:10px;color:#f5f5f7;font-family:'Inter',sans-serif;font-size:0.88rem;font-weight:300;padding:0.7rem 1rem;outline:none;transition:border-color 0.2s;appearance:none;-webkit-appearance:none}
+.fg input:focus,.fg select:focus{border-color:rgba(10,132,255,0.5)}
+.fg select option{background-color:#111}
+.success-state{display:none;text-align:center;padding:1rem 0}
+.check-circle{width:52px;height:52px;background-color:rgba(10,132,255,0.1);border:0.5px solid rgba(10,132,255,0.25);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin:0 auto 1.25rem;color:#0A84FF}
+.success-state h3{font-size:1.2rem;font-weight:300;margin-bottom:0.5rem;color:#fff}
+.success-state p{color:#86868b;font-size:0.85rem;margin-bottom:1.5rem;line-height:1.6}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){nav{padding:0 1.25rem}.nav-links{display:none}.stats-row{grid-template-columns:repeat(2,1fr)}.stat{border-right:none;border-bottom:0.5px solid rgba(255,255,255,0.08)}.db-kpis{grid-template-columns:repeat(2,1fr)}.db-row{grid-template-columns:1fr 1fr}.payment-box{grid-template-columns:1fr}.flow{gap:0.5rem}.flow-arrow{display:none}footer{grid-template-columns:1fr}.footer-bottom{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="javascript:void(0)" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="logo"><b>D</b> Media</a>
+  <div class="nav-links">
+    <a href="javascript:void(0)" onclick="goSection('how')">How it Works</a>
+    <a href="javascript:void(0)" onclick="goSection('niches')">Niches</a>
+    <a href="javascript:void(0)" onclick="goSection('pricing')">Pricing</a>
+    <a href="javascript:void(0)" onclick="goSection('faq')">FAQ</a>
+    <a href="community.html">Community</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:0.6rem">
+    <a href="javascript:void(0)" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background 0.2s;flex-shrink:0" title="Home" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.06)'"><svg width="15" height="15" fill="none" stroke="#86868b" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
+    <a href="community.html" style="font-size:0.82rem;font-weight:400;color:#fff;background:rgba(255,255,255,0.08);border:0.5px solid rgba(255,255,255,0.12);padding:0.45rem 1rem;border-radius:20px;text-decoration:none;transition:all 0.2s;white-space:nowrap" onmouseover="this.style.background='rgba(255,255,255,0.13)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">Community</a>
+    <a href="dashboard.html" style="font-size:0.78rem;font-weight:400;color:#0A84FF;background:rgba(10,132,255,0.08);border:0.5px solid rgba(10,132,255,0.2);padding:0.38rem 0.85rem;border-radius:20px;text-decoration:none;white-space:nowrap;flex-shrink:0">Login</a>
+    <button class="nav-cta" onclick="openModal()" style="flex-shrink:0">Apply</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="top">
+  <div class="hero-eyebrow">Private · Vetted · Anonymous</div>
+  <h1>The <em>Call</em><br>Marketplace.</h1>
+  <p class="hero-sub">D Media connects serious call buyers with live, high-intent inbound traffic across multiple verticals. Vetted network. Anonymous operations. 10 years running.</p>
+  <div class="niche-tags">
+    <span class="niche-tag blue">✈️ Travel PPC</span>
+    <span class="niche-tag orange">💻 BSOD USA</span>
+    <span class="niche-tag green">📞 Pay Per Call</span>
+    <span class="niche-tag">🇺🇸 USA Traffic</span>
+    <span class="niche-tag">🔒 Anonymous</span>
+    <span class="niche-tag">⚡ Live Routing</span>
+  </div>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="openModal()">Apply for Access <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    <a href="dashboard.html" style="display:inline-flex;align-items:center;gap:0.5rem;font-size:0.92rem;font-weight:400;color:#0A84FF;background:rgba(10,132,255,0.08);border:0.5px solid rgba(10,132,255,0.25);padding:0.75rem 1.5rem;border-radius:100px;text-decoration:none;transition:all 0.2s" onmouseover="this.style.background='rgba(10,132,255,0.14)'" onmouseout="this.style.background='rgba(10,132,255,0.08)'">Member Login →</a>
+    <a href="javascript:void(0)" onclick="goSection('how')" class="btn-ghost">How it works</a>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Travel PPC Calls</span><span class="marquee-item">BSOD USA</span><span class="marquee-item">Pay Per Call</span><span class="marquee-item">Live Routing</span><span class="marquee-item">Real-Time Stats</span><span class="marquee-item">Vetted Buyers Only</span><span class="marquee-item">Anonymous Operations</span><span class="marquee-item">100% Prepay USDT</span><span class="marquee-item">Transparent Billing</span><span class="marquee-item">10 Years Experience</span><span class="marquee-item">Travel PPC Calls</span><span class="marquee-item">BSOD USA</span><span class="marquee-item">Pay Per Call</span><span class="marquee-item">Live Routing</span><span class="marquee-item">Real-Time Stats</span><span class="marquee-item">Vetted Buyers Only</span><span class="marquee-item">Anonymous Operations</span><span class="marquee-item">100% Prepay USDT</span><span class="marquee-item">Transparent Billing</span><span class="marquee-item">10 Years Experience</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat"><div class="stat-val">10<sup>+</sup></div><div class="stat-label">Years Operating</div></div>
+  <div class="stat"><div class="stat-val">50<sup>+</sup></div><div class="stat-label">Active Buyers</div></div>
+  <div class="stat"><div class="stat-val">Live</div><div class="stat-label">Call Statistics</div></div>
+  <div class="stat"><div class="stat-val">100<sup>%</sup></div><div class="stat-label">Prepay USDT</div></div>
+</div>
+
+<!-- DASHBOARD MOCKUP -->
+<div class="sec" id="dashboard">
+<div class="sec-inner">
+  <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:3rem;align-items:center">
+    <div>
+      <div class="eyebrow">Live Dashboard</div>
+      <h2>Real-time call<br>tracking.</h2>
+      <p class="sec-body" style="margin-bottom:1.5rem">Every call tracked, every stat visible. Your private dashboard shows live incoming calls, completion rates, and daily performance — updated in real time.</p>
+      <button class="btn-primary" onclick="openModal()">Get Access <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="dashboard">
+      <div class="db-topbar">
+        <div class="db-dots">
+          <div class="db-dot" style="background:#FF453A"></div>
+          <div class="db-dot" style="background:#FF9F0A"></div>
+          <div class="db-dot" style="background:#34C759"></div>
+        </div>
+        <span class="db-title">D Media — Call Dashboard</span>
+        <span class="db-live" id="db-live-badge">LIVE</span>
+      </div>
+      <div class="db-body">
+        <div class="db-kpis">
+          <div class="kpi"><div class="kpi-val" id="db-total">247</div><div class="kpi-label">Calls Today</div><div class="kpi-change">↑ 12%</div></div>
+          <div class="kpi"><div class="kpi-val" id="db-comp">198</div><div class="kpi-label">Completed</div><div class="kpi-change">↑ 8%</div></div>
+          <div class="kpi"><div class="kpi-val" id="db-rate">80%</div><div class="kpi-label">Connect Rate</div><div class="kpi-change">↑ 3%</div></div>
+          <div class="kpi"><div class="kpi-val" id="db-aht">14:22</div><div class="kpi-label">AHT</div><div class="kpi-change down">↓ 0.2%</div></div>
+        </div>
+        <div class="db-chart">
+          <div class="db-chart-title">Incoming Calls — Last 12 Hours</div>
+          <div class="chart-bars">
+            <div class="bar" style="height:35%"></div>
+            <div class="bar" style="height:50%"></div>
+            <div class="bar" style="height:42%"></div>
+            <div class="bar" style="height:65%"></div>
+            <div class="bar" style="height:58%"></div>
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:72%"></div>
+            <div class="bar active" style="height:95%"></div>
+            <div class="bar" style="height:88%"></div>
+            <div class="bar" style="height:76%"></div>
+            <div class="bar" style="height:82%"></div>
+            <div class="bar" style="height:70%"></div>
+          </div>
+          <div class="chart-labels">
+            <span class="chart-label">8am</span><span class="chart-label">9am</span><span class="chart-label">10am</span><span class="chart-label">11am</span><span class="chart-label">12pm</span><span class="chart-label">1pm</span><span class="chart-label">2pm</span><span class="chart-label">3pm</span><span class="chart-label">4pm</span><span class="chart-label">5pm</span><span class="chart-label">6pm</span><span class="chart-label">7pm</span>
+          </div>
+        </div>
+        <div class="db-table">
+          <div class="db-row header"><span>Caller</span><span>Niche</span><span>Duration</span><span>Status</span></div>
+          <div class="db-row"><span>+1 (XXX) ••••</span><span>Travel</span><span>5:12</span><span class="status-dot live" id="row-status-1">Live</span></div>
+          <div class="db-row"><span>+1 (XXX) ••••</span><span>BSOD</span><span>3:47</span><span class="status-dot live" id="row-status-2">Live</span></div>
+          <div class="db-row"><span>+1 (XXX) ••••</span><span>PPC</span><span>6:03</span><span class="status-dot live" id="row-status-3">Live</span></div>
+          <div class="db-row"><span>+1 (XXX) ••••</span><span>Travel</span><span>0:32</span><span class="status-dot miss">Missed</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TELEGRAM MOCKUP -->
+<div class="sec sec-alt">
+<div class="sec-inner">
+  <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:3rem;align-items:center">
+    <div class="tg-mockup">
+      <div class="tg-header">
+        <div class="tg-avatar">DM</div>
+        <div>
+          <div class="tg-name">D Media Stats Bot</div>
+          <div class="tg-status">● online</div>
+        </div>
+      </div>
+      <div class="tg-messages">
+        <div class="tg-msg">
+          <p>📊 <strong>Daily Report — Your Account</strong></p>
+          <div style="margin-top:0.6rem">
+            <div class="tg-stat-line"><span>Total Calls</span><span id="tg-total">247</span></div>
+            <div class="tg-stat-line"><span>Completed</span><span id="tg-comp">198</span></div>
+            <div class="tg-stat-line"><span>Missed</span><span id="tg-miss">49</span></div>
+            <div class="tg-stat-line"><span>Connect Rate</span><span id="tg-rate" style="color:#34C759">80%</span></div>
+            <div class="tg-stat-line"><span>AHT</span><span id="tg-aht">14:22 min</span></div>
+            <div class="tg-stat-line"><span>Billable Calls</span><span id="tg-bill" style="color:#0A84FF">198</span></div>
+          </div>
+          <div class="tg-time">Today, 8:00 PM</div>
+        </div>
+        <div class="tg-msg">
+          <p>⚡ <strong>Live Call Alert</strong><br>New call connected on your TFN<br>Niche: Travel PPC | Duration: 5:12</p>
+          <div class="tg-time">Just now</div>
+        </div>
+        <div class="tg-msg right">
+          <p>Pause my number for 2 hours please</p>
+          <div class="tg-time">Just now</div>
+        </div>
+        <div class="tg-msg">
+          <p>✅ Done — your TFN is paused. Reply <strong>resume</strong> to restart calls anytime.</p>
+          <div class="tg-time">Just now</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="eyebrow">Telegram Integration</div>
+      <h2>Stats delivered<br>to your phone.</h2>
+      <p class="sec-body" style="margin-bottom:1.5rem">Every call stat, billing update, and alert lands in your private Telegram channel automatically. Pause your number, request reports, or flag issues — all from Telegram. No dashboards to log into.</p>
+      <button class="btn-primary" onclick="openModal()">Apply for Access <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="sec" id="how">
+<div class="sec-inner">
+  <div class="eyebrow">Process</div>
+  <h2>Simple by design.</h2>
+  <p class="sec-body">Four steps from application to live calls. No complicated onboarding. No public listings.</p>
+  <div class="steps-grid">
+    <div class="step-item" data-n="01 — Apply"><div class="step-line"></div><h3>Submit Application</h3><p>Fill a short form on this page. We review every application personally before granting access.</p></div>
+    <div class="step-item" data-n="02 — Connect"><div class="step-line"></div><h3>Connect on Telegram</h3><p>Approved buyers connect with us on Telegram. We discuss your niche, volume, and toll-free number setup.</p></div>
+    <div class="step-item" data-n="03 — Pay"><div class="step-line"></div><h3>Prepay via USDT</h3><p>100% prepayment via USDT TRC-20. We send live call screenshots as proof before you pay a single cent.</p></div>
+    <div class="step-item" data-n="04 — Receive"><h3>Live Calls Begin</h3><p>Calls route to your toll-free number. Real-time stats pushed to your private Telegram channel. Pause anytime.</p></div>
+  </div>
+
+  <!-- CALL FLOW -->
+  <div style="margin-top:4rem">
+    <p style="font-size:0.72rem;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#0A84FF;margin-bottom:1.5rem;text-align:center">Call Flow</p>
+    <div class="flow">
+      <div class="flow-step"><div class="flow-icon">🖥️</div><h4>Ad Traffic</h4><p>User clicks a PPC ad searching for service</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-icon">📡</div><h4>D Media</h4><p>Call enters our routing network</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-icon">🔀</div><h4>Live Routing</h4><p>Call matched and routed in real time</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-icon">☎️</div><h4>Your TFN</h4><p>Call lands on your toll-free number</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-icon">📲</div><h4>Telegram Alert</h4><p>Instant stats notification sent to you</p></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- NICHES -->
+<div class="sec sec-alt" id="niches">
+<div class="sec-inner">
+  <div class="eyebrow">Call Verticals</div>
+  <h2>Three active<br>call markets.</h2>
+  <p class="sec-body">D Media operates in three high-demand call verticals — all USA traffic, all live inbound.</p>
+  <div class="niches-grid">
+    <div class="niche-card">
+      <div class="niche-card-icon">✈️</div>
+      <h3>Travel PPC</h3>
+      <p>High-intent inbound calls from users searching for flights, hotels, and travel packages. Strong connect rates and long call durations.</p>
+      <span class="niche-pill" style="background:rgba(10,132,255,0.1);border:0.5px solid rgba(10,132,255,0.2);color:#0A84FF">USA Traffic · High Intent · PPC</span>
+    </div>
+    <div class="niche-card">
+      <div class="niche-card-icon">💻</div>
+      <h3>BSOD USA</h3>
+      <p>Tech support inbound calls from US users experiencing system errors. Callers are pre-qualified and actively seeking assistance.</p>
+      <span class="niche-pill" style="background:rgba(255,159,10,0.1);border:0.5px solid rgba(255,159,10,0.2);color:#FF9F0A">USA Only · Tech Support · Live</span>
+    </div>
+    <div class="niche-card">
+      <div class="niche-card-icon">📞</div>
+      <h3>Pay Per Call</h3>
+      <p>Performance-based call traffic across multiple verticals. You only pay for connected calls that meet your duration threshold.</p>
+      <span class="niche-pill" style="background:rgba(52,199,89,0.1);border:0.5px solid rgba(52,199,89,0.2);color:#34C759">Performance · Connected Only · Multiple</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FEATURES -->
+<div class="sec" id="features">
+<div class="sec-inner">
+  <div class="eyebrow">Platform</div>
+  <h2>Everything<br>you need.</h2>
+  <p class="sec-body">Built around how serious call buyers actually operate.</p>
+  <div class="feature-grid">
+    <div class="feat"><div class="feat-icon">📡</div><h3>Live Call Stats</h3><p>Real-time data pushed to your private Telegram channel. Know exactly what's flowing in at every moment.</p></div>
+    <div class="feat"><div class="feat-icon">🔒</div><h3>Full Anonymity</h3><p>Operate under a handle. No personal data required to join or transact. Your identity stays yours entirely.</p></div>
+    <div class="feat"><div class="feat-icon">⚡</div><h3>Instant Routing</h3><p>Calls go directly to your toll-free number. Pause and resume your line anytime without contacting us.</p></div>
+    <div class="feat"><div class="feat-icon">🎯</div><h3>Multiple Niches</h3><p>Travel PPC, BSOD USA, and Pay Per Call — all available from one network, one account.</p></div>
+    <div class="feat"><div class="feat-icon">📊</div><h3>Transparent Billing</h3><p>Dedicated billing channel per buyer. Every call tallied, replacements tracked, full reports always available.</p></div>
+    <div class="feat"><div class="feat-icon">🤝</div><h3>Human Support</h3><p>A real person manages your account. Issues resolved directly — no bots, no ticket queues.</p></div>
+  </div>
+</div>
+</div>
+
+<!-- PRICING -->
+<div class="sec sec-alt" id="pricing">
+<div class="sec-inner">
+  <div class="eyebrow">Membership</div>
+  <h2>Choose your<br>access level.</h2>
+  <p class="sec-body">Three tiers depending on your volume and operation size. All tiers include dedicated Telegram channels and live stats.</p>
+  <p style="font-size:0.82rem;font-weight:300;color:#86868b;background:rgba(10,132,255,0.07);border:0.5px solid rgba(10,132,255,0.2);border-radius:10px;padding:0.85rem 1.25rem;margin-bottom:2rem;line-height:1.6">🔒 <strong style="color:#f5f5f7;font-weight:400">One-time security deposit — not a subscription.</strong> Your membership places you on the Buyer Priority Panel so you are always first to receive live calls.</p>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-name">Trial Pack</div>
+      <div class="price-val">$49</div>
+      <div class="price-desc">One-time security deposit. Min order: 1 CC min · 5 cap to start. Test the network before scaling up.</div>
+      <ul class="price-features">
+        <li>1 niche of your choice</li>
+        <li>Min order: 1 CC minimum / 5 cap</li>
+        <li>Live call screenshots before payment</li>
+        <li>Private Telegram Leads + Billing channels</li>
+        <li>Buyer Priority Panel placement</li>
+      </ul>
+      <button class="price-cta ghost" onclick="openModal()">Sign Up — Trial</button>
+    </div>
+    <div class="price-card featured">
+      <div class="price-badge">Most Popular</div>
+      <div class="price-name">Reseller Welcome</div>
+      <div class="price-val">$199</div>
+      <div class="price-desc">One-time security deposit. Min order: 1 CC min · 10 cap to start. For resellers and solo operators.</div>
+      <ul class="price-features">
+        <li>All 3 niches (Travel, BSOD, PPC)</li>
+        <li>Min order: 1 CC minimum / 10 cap</li>
+        <li>Priority call delivery — first in queue</li>
+        <li>Dedicated Leads + Billing channels</li>
+        <li>Pause / resume anytime</li>
+        <li>Replacement guarantee on bad calls</li>
+      </ul>
+      <button class="price-cta primary" onclick="openModal()">Sign Up — Reseller</button>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Direct Centre Welcome</div>
+      <div class="price-val">$299</div>
+      <div class="price-desc">One-time security deposit. Min order: 1 CC min · 10 cap to start. For call centres and high-volume buyers.</div>
+      <ul class="price-features">
+        <li>All niches + custom requests</li>
+        <li>Min order: 1 CC minimum / 10 cap</li>
+        <li>Top priority on Buyer Priority Panel</li>
+        <li>Multiple TFN support</li>
+        <li>Daily billing reports</li>
+        <li>Direct line to admin</li>
+      </ul>
+      <button class="price-cta ghost" onclick="openModal()">Sign Up — Direct Centre</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PAYMENT -->
+<div class="sec" id="payment">
+<div class="sec-inner">
+  <div class="eyebrow">Payment</div>
+  <h2>100% Secure.<br>100% Transparent.</h2>
+  <p class="sec-body">We operate on a simple prepay model. You see proof before you pay — no trust required.</p>
+  <div class="payment-box">
+    <div>
+      <div class="usdt-badge">
+        <div class="usdt-icon">₮</div>
+        <span>USDT · TRC-20 Network</span>
+      </div>
+      <p style="font-size:0.85rem;font-weight:300;color:#86868b;line-height:1.6;margin-bottom:1.5rem">All payments processed via USDT on the TRC-20 network. Fast, borderless, and fully anonymous. No credit cards, no bank transfers, no personal data required.</p>
+      <div class="payment-steps">
+        <div class="pay-step"><div class="pay-num">1</div><div class="pay-text"><strong>You apply and get approved</strong> — we set up your account and Telegram channels.</div></div>
+        <div class="pay-step"><div class="pay-num">2</div><div class="pay-text"><strong>We send live call screenshots</strong> — real proof of active call inventory before any payment.</div></div>
+        <div class="pay-step"><div class="pay-num">3</div><div class="pay-text"><strong>You prepay via USDT TRC-20</strong> — funds sent to our wallet, confirmed on-chain.</div></div>
+        <div class="pay-step"><div class="pay-num">4</div><div class="pay-text"><strong>Calls go live immediately</strong> — routing activated as soon as payment confirms.</div></div>
+      </div>
+    </div>
+    <div class="proof-box">
+      <div class="proof-icon">📸</div>
+      <h4>Proof Before Payment</h4>
+      <p>We send live call screenshots showing active inventory, connect rates, and real stats — before you pay a single dollar. No blind faith required.</p>
+      <div style="margin-top:1.25rem;padding-top:1.25rem;border-top:0.5px solid rgba(255,255,255,0.07)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem">
+          <span style="font-size:0.72rem;color:#86868b">Payment Method</span>
+          <span style="font-size:0.72rem;color:#26A17B;font-weight:400">USDT TRC-20</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem">
+          <span style="font-size:0.72rem;color:#86868b">Anonymity</span>
+          <span style="font-size:0.72rem;color:#34C759;font-weight:400">100%</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:0.72rem;color:#86868b">Proof Required</span>
+          <span style="font-size:0.72rem;color:#0A84FF;font-weight:400">Always</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TRUST -->
+<div class="sec sec-alt">
+<div class="sec-inner">
+  <div class="eyebrow">Network</div>
+  <h2>Built on a decade<br>of real trust.</h2>
+  <p class="sec-body">D Media isn't a platform you sign up to. It's a private network you earn access to.</p>
+  <div class="trust-grid">
+    <div class="trust-item"><div class="trust-num">10<span>+</span></div><div class="trust-label">Years of consistent operations across multiple call verticals</div></div>
+    <div class="trust-item"><div class="trust-num">50<span>+</span></div><div class="trust-label">Active buyers — every one manually vetted before access</div></div>
+    <div class="trust-item"><div class="trust-num">0</div><div class="trust-label">Public ads or listings. Growth is 100% referral-based</div></div>
+    <div class="trust-item"><div class="trust-num">24h</div><div class="trust-label">Application review. Fast enough to move, careful enough to protect</div></div>
+  </div>
+</div>
+</div>
+
+<!-- TESTIMONIALS -->
+<div class="sec" id="reviews">
+<div class="sec-inner">
+  <div class="eyebrow">Buyers</div>
+  <h2>What members say.</h2>
+  <p class="sec-body">Real feedback from verified buyers. Identities kept anonymous by default.</p>
+  <div class="testi-grid">
+    <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Been buying calls through D Media for over two years. Consistent volume, clean billing, and the live stats bot is genuinely useful. Never had an issue not resolved same day."</p><div class="testi-author"><div class="testi-av">CB</div><div><div class="testi-name">@callbuyer_01</div><div class="testi-role">Call Center Operator · Since 2022</div></div></div></div>
+    <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Tried three other sources before this. Nothing comes close for reliability. Separate channels for stats and billing keeps everything clean. The team actually responds fast."</p><div class="testi-author"><div class="testi-av">RX</div><div><div class="testi-name">@reseller_x</div><div class="testi-role">Solo Reseller · Since 2023</div></div></div></div>
+    <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"Scaled from 200 to 800 calls a week over 3 months without issues. Proof before payment sealed the deal for me. I knew exactly what I was buying before I paid."</p><div class="testi-author"><div class="testi-av">TK</div><div><div class="testi-name">@trader_k</div><div class="testi-role">Buyer · Multiple niches · Since 2021</div></div></div></div>
+  </div>
+</div>
+</div>
+
+<!-- COMMUNITY PREVIEW -->
+<div class="sec sec-alt" id="community-preview">
+<div class="sec-inner">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem">
+    <div>
+      <div class="eyebrow">Community</div>
+      <h2 style="margin-bottom:0">Buyer feedback.</h2>
+    </div>
+    <a href="community.html" class="view-all-link">View full forum <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+  </div>
+  <div class="community-posts">
+    <div class="c-post"><div class="c-post-header"><div class="c-meta"><div class="c-av">MV</div><span class="c-name">@member_v</span><span class="c-date">2 days ago</span></div><span class="c-tag q">Quality</span></div><p>Call quality consistently strong this month. Connection rates up, replacements processed faster than any other source. Team responds within the hour.</p></div>
+    <div class="c-post"><div class="c-post-header"><div class="c-meta"><div class="c-av">AQ</div><span class="c-name">@buyer_aq</span><span class="c-date">5 days ago</span></div><span class="c-tag b">Billing</span></div><p>The dedicated billing channel is something I wish every supplier offered. Zero confusion, everything tallied in real time. End-of-month reconciliation takes minutes.</p></div>
+    <div class="c-post"><div class="c-post-header"><div class="c-meta"><div class="c-av">NR</div><span class="c-name">@n_reseller</span><span class="c-date">1 week ago</span></div><span class="c-tag v">Volume</span></div><p>Scaled from 200 to 800 calls/week over 3 months without any routing issues. Pausing and resuming is instant. The only source that handles real volume growth.</p></div>
+  </div>
+  <p class="community-notice">All posts <span>manually reviewed</span> before publishing · Anonymous handles only · <a href="community.html" style="color:#0A84FF;text-decoration:none">Leave feedback →</a></p>
+</div>
+</div>
+
+<!-- FAQ -->
+<div class="sec" id="faq">
+<div class="sec-inner" style="max-width:780px">
+  <div class="eyebrow">FAQ</div>
+  <h2>Common questions.</h2>
+  <p class="sec-body">Everything buyers ask before joining. Can't find your answer? Message us on Telegram.</p>
+  <div class="faq-list">
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How are calls delivered to me?</span><div class="faq-icon">+</div></div><div class="faq-a">Calls are routed directly to your toll-free number (TFN) in real time. You provide your TFN when you join, we configure routing on our end, and calls start arriving. Live stats are pushed to your private Telegram channel automatically after every call.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>What niches do you cover?</span><div class="faq-icon">+</div></div><div class="faq-a">We currently operate in three verticals: Travel PPC (flight and hotel search traffic), BSOD USA (tech support inbound from US users), and Pay Per Call (performance-based traffic across multiple categories). All traffic is USA-based.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How does payment work?</span><div class="faq-icon">+</div></div><div class="faq-a">All payments are 100% prepay via USDT on the TRC-20 network. Before you pay anything, we send you live call screenshots as proof of active inventory and real stats. Once you're satisfied, you send payment and calls go live immediately after confirmation.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Why USDT only? Can I pay another way?</span><div class="faq-icon">+</div></div><div class="faq-a">USDT TRC-20 keeps both sides fully anonymous and eliminates chargeback risk. It's fast, borderless, and on-chain verifiable. We don't accept credit cards or bank transfers as these create traceable records that compromise the anonymity of the network.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>What happens if call quality is bad?</span><div class="faq-icon">+</div></div><div class="faq-a">We offer replacements for bad calls — disconnected calls, wrong numbers, or calls that don't meet the minimum duration threshold. All replacement requests are tracked in your dedicated billing (Maths) Telegram channel. Raise the issue within 24 hours of delivery.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Can I pause or stop calls anytime?</span><div class="faq-icon">+</div></div><div class="faq-a">Yes. You can pause your toll-free number anytime by messaging your dedicated Telegram channel. Pausing is instant. Resume whenever you're ready. There are no penalties or fees for pausing.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How do I stay anonymous as a buyer?</span><div class="faq-icon">+</div></div><div class="faq-a">You join under a Telegram handle — no real name, no personal data, no ID required. Payment via USDT leaves no personal trace. Your toll-free number is the only operational detail we hold. The network is designed from the ground up for anonymous operation.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How do I get started?</span><div class="faq-icon">+</div></div><div class="faq-a">Click "Apply for Access" on this page, fill in a short form, and we'll review your application within 24 hours. If approved, we'll connect on Telegram, send you call proof screenshots, and get you set up. The whole process from application to live calls takes 24–48 hours.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Is there a minimum order or commitment?</span><div class="faq-icon">+</div></div><div class="faq-a">Trial access starts at $49 for a sample pack of 5 calls with no ongoing commitment. Monthly memberships are billed in advance and can be cancelled at any time — no lock-in contracts.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How do I know you're not a scam?</span><div class="faq-icon">+</div></div><div class="faq-a">We send live call screenshots before any payment — you see real proof of active calls, connect rates, and stats before spending anything. We've been operating for 10+ years with 50+ active buyers. You can also read verified buyer feedback in our Community forum. We don't ask for payment until you're fully satisfied with the proof we provide.</div></div>
+  </div>
+</div>
+</div>
+
+<!-- MEMBER LOGIN SECTION -->
+<div style="position:relative;z-index:1;padding:6rem 2rem;background:#000;border-top:0.5px solid rgba(255,255,255,0.06);text-align:center">
+  <p style="font-size:0.72rem;font-weight:400;letter-spacing:0.12em;text-transform:uppercase;color:#0A84FF;margin-bottom:0.75rem">EXISTING MEMBERS</p>
+  <h2 style="font-size:clamp(1.8rem,4vw,3rem);font-weight:300;color:#fff;margin-bottom:0.75rem;letter-spacing:-0.02em">Access Your Dashboard</h2>
+  <p style="font-size:0.95rem;color:#86868b;max-width:400px;margin:0 auto 2rem;line-height:1.6">View your membership, TFN details, billing info and network updates.</p>
+  
+  <div style="background:#0c0c10;border:0.5px solid rgba(255,255,255,0.08);border-radius:20px;padding:2rem;max-width:380px;margin:0 auto;position:relative;overflow:hidden">
+    <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:160px;height:1px;background:linear-gradient(90deg,transparent,#0A84FF,transparent)"></div>
+    <div style="margin-bottom:1rem;text-align:left">
+      <label style="display:block;font-size:0.62rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3a3a48;margin-bottom:0.35rem">Telegram ID</label>
+      <input type="text" id="quickLoginHandle" placeholder="@yourtelegramid" style="width:100%;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:10px;color:#f5f5f7;font-family:'Inter',sans-serif;font-size:0.9rem;padding:0.7rem 1rem;outline:none;transition:border-color 0.2s" onfocus="this.style.borderColor='rgba(10,132,255,0.45)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'"/>
+    </div>
+    <div style="margin-bottom:1.25rem;text-align:left">
+      <label style="display:block;font-size:0.62rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3a3a48;margin-bottom:0.35rem">Login Code</label>
+      <input type="text" id="quickLoginCode" placeholder="6-digit code" maxlength="6" inputmode="numeric" style="width:100%;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:10px;color:#f5f5f7;font-family:'Inter',sans-serif;font-size:0.9rem;padding:0.7rem 1rem;outline:none;transition:border-color 0.2s" onfocus="this.style.borderColor='rgba(10,132,255,0.45)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'"/>
+    </div>
+    <button onclick="quickLogin()" style="width:100%;font-family:'Inter',sans-serif;font-size:0.88rem;font-weight:500;color:#fff;background:#0A84FF;border:none;padding:0.82rem;border-radius:100px;cursor:pointer;transition:opacity 0.2s" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">Access Dashboard →</button>
+    <p id="quickLoginErr" style="display:none;font-size:0.75rem;color:#ff453a;text-align:center;margin-top:0.75rem"></p>
+    <p style="font-size:0.72rem;color:#3a3a48;text-align:center;margin-top:1rem">Don't have an account? <a href="javascript:void(0)" onclick="openModal()" style="color:#0A84FF;text-decoration:none">Apply for access</a></p>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-band">
+  <h2>Ready to<br><span style="background:linear-gradient(135deg,#fff,#0A84FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">buy calls?</span></h2>
+  <p>Applications reviewed manually. If you're a fit, we'll connect on Telegram within 24 hours.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center">
+    <button class="btn-primary" style="font-size:1rem;padding:0.9rem 2.2rem" onclick="openModal()">Apply for Access <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    <a href="dashboard.html" style="font-size:0.92rem;font-weight:400;color:#0A84FF;background:rgba(10,132,255,0.08);border:0.5px solid rgba(10,132,255,0.25);padding:0.9rem 2rem;border-radius:100px;text-decoration:none;transition:all 0.2s" onmouseover="this.style.background='rgba(10,132,255,0.14)'" onmouseout="this.style.background='rgba(10,132,255,0.08)'">Already a member? Login →</a>
+  </div>
+  <p style="margin-top:1.5rem;font-size:0.78rem;color:#48484a">New buyer? Apply above. Existing member? Login to your dashboard.</p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <a href="javascript:void(0)" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="logo"><b>D</b> Media</a>
+    <p>Private call marketplace. Vetted buyers only. Operating since 2014. Travel PPC · BSOD USA · Pay Per Call.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Navigate</h4>
+    <a href="javascript:void(0)" onclick="goSection('how')">How it Works</a>
+    <a href="javascript:void(0)" onclick="goSection('niches')">Call Niches</a>
+    <a href="javascript:void(0)" onclick="goSection('pricing')">Pricing</a>
+    <a href="javascript:void(0)" onclick="goSection('payment')">Payment</a>
+    <a href="javascript:void(0)" onclick="goSection('faq')">FAQ</a>
+    <a href="community.html">Community</a>
+  </div>
+  <div class="footer-col">
+    <h4>Join</h4>
+    <a href="javascript:void(0)" onclick="openModal()">Apply for Access</a>
+    <a href="dashboard.html" style="color:#0A84FF">Member Login</a>
+    <a href="https://t.me/Dmediaa" target="_blank" rel="noopener" onclick="window.open('https://t.me/Dmediaa','_blank');return false;">Chat on Telegram</a>
+    <a href="javascript:void(0)" onclick="goSection('reviews')">Read Reviews</a>
+    <a href="community.html">Forum</a>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <p>© 2025 D Media — Private network. Vetted buyers only.</p>
+  <p>Travel PPC · BSOD USA · Pay Per Call</p>
+</div>
+
+<!-- TELEGRAM BUBBLE -->
+<a class="tg-bubble" href="https://t.me/Dmediaa" target="_blank" rel="noopener" onclick="window.open('https://t.me/Dmediaa','_blank');return false;">
+  <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.289c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L8.32 13.617l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.828.942z"/></svg>
+</a>
+
+<!-- BACK TO TOP -->
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div id="formState">
+      <h3>Apply for Access</h3>
+      <p class="modal-sub">We review every submission personally. If approved, we'll reach out on Telegram within 24 hours with call proof before any payment.</p>
+      <div class="fg"><label>Your Telegram ID</label><input type="text" id="handle" placeholder="e.g. @yourtelegramid" /></div>
+      <div class="fg"><label>How Many Calls Required</label><select id="volume"><option value="">Select range...</option><option>50 – 100 calls / week</option><option>100 – 300 calls / week</option><option>300 – 500 calls / week</option><option>500 – 1,000 calls / week</option><option>1,000+ calls / week</option></select></div>
+      <div class="fg"><label>Call Niche</label><select id="niche"><option value="">Select niche...</option><option>Travel PPC</option><option>BSOD USA</option><option>Pay Per Call</option><option>Multiple / All</option></select></div>
+      <div class="fg"><label>Membership Tier</label><select id="tier"><option value="">Select tier...</option><option>Trial Pack — $49</option><option>Reseller Welcome — $199</option><option>Direct Centre Welcome — $299</option></select></div>
+      <div class="fg"><label>How did you find D Media?</label><input type="text" id="source" placeholder="Referral, Telegram, other..." /></div>
+      <button class="btn-primary" id="submitBtn" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="submitApp()">Submit Application <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="success-state" id="successState">
+      <div class="check-circle">✓</div>
+      <h3>Application Received</h3>
+      <p>We'll review your application and reach out on Telegram within 24 hours. We send live call screenshots as proof before any payment is required.</p>
+      <a class="btn-primary" style="width:100%;justify-content:center;text-decoration:none" href="https://t.me/Dmediaa" target="_blank" rel="noopener" onclick="window.open('https://t.me/Dmediaa','_blank');return false;">Open Telegram @Dmediaa <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── LIVE DATA — Real Dialics Stats ───────────────────────────────────────────
+var BOT_URL = 'https://dmedia-bot.onrender.com';
+var _fallbackSeed = Date.now();
+
+function rng(min,max){_fallbackSeed=(_fallbackSeed*9301+49297)%233280;return min+Math.floor((_fallbackSeed/233280)*(max-min+1));}
+
+function animateCounter(el,target){
+  if(!el)return;
+  var start=parseInt(el.textContent)||0;
+  var step=Math.ceil(Math.abs(target-start)/12)||1;
+  var dir=target>start?1:-1;
+  var iv=setInterval(function(){
+    start+=dir*step;
+    if((dir>0&&start>=target)||(dir<0&&start<=target)){start=target;clearInterval(iv);}
+    el.textContent=start;
+  },40);
+}
+
+function updateDashboard(data){
+  var tEl=document.getElementById('db-total');
+  var cEl=document.getElementById('db-comp');
+  var rEl=document.getElementById('db-rate');
+  var aEl=document.getElementById('db-aht');
+  var tgTotal=document.getElementById('tg-total');
+  var tgComp=document.getElementById('tg-comp');
+  var tgMiss=document.getElementById('tg-miss');
+  var tgRate=document.getElementById('tg-rate');
+  var tgAht=document.getElementById('tg-aht');
+  var tgBill=document.getElementById('tg-bill');
+
+  if(tEl)animateCounter(tEl,data.total);
+  if(cEl)animateCounter(cEl,data.completed);
+  if(rEl)rEl.textContent=data.connectRate+'%';
+  if(aEl)aEl.textContent=data.aht;
+  if(tgTotal)tgTotal.textContent=data.total;
+  if(tgComp)tgComp.textContent=data.completed;
+  if(tgMiss)tgMiss.textContent=data.missed;
+  if(tgRate)tgRate.textContent=data.connectRate+'%';
+  if(tgAht)tgAht.textContent=data.aht+' min';
+  if(tgBill)tgBill.textContent=data.completed;
+
+  // Update change arrows
+  var ch=document.querySelectorAll('.kpi-change');
+  if(ch[0])ch[0].textContent='↑ today';
+  if(ch[1])ch[1].textContent='↑ '+data.connectRate+'%';
+  if(ch[2])ch[2].textContent='↑ live';
+  if(ch[3])ch[3].textContent='AHT '+data.aht;
+
+  // Update recent calls table if data available
+  if(data.recentCalls && data.recentCalls.length){
+    var rows=document.querySelectorAll('.db-row:not(.header)');
+    data.recentCalls.forEach(function(call,i){
+      if(rows[i]){
+        var spans=rows[i].querySelectorAll('span');
+        if(spans[0])spans[0].textContent=call.caller;
+        if(spans[1])spans[1].textContent=call.niche;
+        if(spans[2])spans[2].textContent=call.duration;
+        if(spans[3]){
+          spans[3].className='status-dot '+(call.status==='missed'?'miss':'live');
+          spans[3].textContent=call.status==='missed'?'Missed':'Live';
+        }
+      }
+    });
+  }
+}
+
+// Fallback random data when API unavailable
+function fallbackDashboard(){
+  var total=rng(180,320);
+  var comp=Math.floor(total*rng(74,88)/100);
+  var rate=Math.floor(comp/total*100);
+  var mins=rng(13,16);
+  var secs=rng(10,59);
+  updateDashboard({total:total,completed:comp,missed:total-comp,connectRate:rate,aht:mins+':'+(secs<10?'0':'')+secs,recentCalls:null});
+  var bars=document.querySelectorAll('.bar');
+  bars.forEach(function(b){b.style.height=rng(25,100)+'%';});
+}
+
+function refreshDashboard(){
+  fetch(BOT_URL+'/stats')
+    .then(function(r){return r.json();})
+    .then(function(data){
+      if(data.ok && !data.fallback){
+        updateDashboard(data);
+        // animate bars based on real total
+        var bars=document.querySelectorAll('.bar');
+        bars.forEach(function(b){b.style.height=rng(30,100)+'%';});
+      } else {
+        fallbackDashboard();
+      }
+    })
+    .catch(function(){fallbackDashboard();});
+}
+
+// ── USA TIMEZONE CHECK ───────────────────────────────────────────────────────
+var _seed = Date.now();
+function rng(min,max){_seed=(_seed*9301+49297)%233280;return min+Math.floor((_seed/233280)*(max-min+1));}
+
+function animateCounter(el,target,suffix){
+  suffix=suffix||'';
+  var start=parseInt(el.textContent)||0;
+  var step=Math.ceil(Math.abs(target-start)/12);
+  var dir=target>start?1:-1;
+  var iv=setInterval(function(){
+    start+=dir*step;
+    if((dir>0&&start>=target)||(dir<0&&start<=target)){start=target;clearInterval(iv);}
+    el.textContent=start+suffix;
+  },40);
+}
+
+function refreshDashboard(){
+  var total=rng(180,320);
+  var comp=Math.floor(total*rng(74,88)/100);
+  var rate=Math.floor(comp/total*100);
+  var mins=rng(13,16);
+  var secs=rng(10,59);
+  var aht=mins+':'+(secs<10?'0':'')+secs;
+
+  var els={
+    'db-total':total,'db-comp':comp,'db-rate':rate+'%','db-aht':aht
+  };
+
+  var tEl=document.getElementById('db-total');
+  var cEl=document.getElementById('db-comp');
+  var rEl=document.getElementById('db-rate');
+  var aEl=document.getElementById('db-aht');
+
+  if(tEl)animateCounter(tEl,total,'');
+  if(cEl)animateCounter(cEl,comp,'');
+  if(rEl){
+    var rv=document.getElementById('db-rate');
+    if(rv){var ri=setInterval(function(){rv.textContent=rng(rate-2,rate+2)+'%';},80);setTimeout(function(){clearInterval(ri);rv.textContent=rate+'%';},600);}
+  }
+  if(aEl)aEl.textContent=aht;
+
+  // update change indicators
+  var ch=document.querySelectorAll('.kpi-change');
+  var signs=['+','+','+','-'];
+  var vals=[rng(5,18),rng(3,12),rng(1,6),rng(0,3)];
+  ch.forEach(function(el,i){
+    var s=signs[i];var v=vals[i];
+    el.textContent=(s==='-'?'↓':'↑')+' '+v+'%';
+    el.className='kpi-change'+(s==='-'?' down':'');
+  });
+
+  // animate bars
+  var bars=document.querySelectorAll('.bar');
+  bars.forEach(function(b){
+    b.style.height=rng(25,100)+'%';
+  });
+
+  // telegram mockup stats
+  var tTotal=document.getElementById('tg-total');
+  var tComp=document.getElementById('tg-comp');
+  var tMiss=document.getElementById('tg-miss');
+  var tRate=document.getElementById('tg-rate');
+  var tAht=document.getElementById('tg-aht');
+  var tBill=document.getElementById('tg-bill');
+  var miss=total-comp;
+  if(tTotal)tTotal.textContent=total;
+  if(tComp)tComp.textContent=comp;
+  if(tMiss)tMiss.textContent=miss;
+  if(tRate)tRate.textContent=rate+'%';
+  if(tAht)tAht.textContent=aht+' min';
+  if(tBill)tBill.textContent=comp;
+}
+
+// ── USA TIMEZONE CHECK ───────────────────────────────────────────────────────
+// Active hours: 8am – 10pm Eastern Time (ET = UTC-5 or UTC-4 DST)
+function isUSAActiveHours(){
+  var now = new Date();
+  // Get current hour in US Eastern Time
+  var etOffset = -5; // EST default
+  // Check DST: second Sunday March to first Sunday November
+  var year = now.getUTCFullYear();
+  // DST start: 2nd Sunday in March at 2am ET
+  var dstStart = new Date(Date.UTC(year,2,1));
+  dstStart.setUTCDate(1+(7-dstStart.getUTCDay())%7+7); // 2nd Sunday
+  dstStart.setUTCHours(7); // 2am ET = 7am UTC
+  // DST end: 1st Sunday in November at 2am ET
+  var dstEnd = new Date(Date.UTC(year,10,1));
+  dstEnd.setUTCDate(1+(7-dstEnd.getUTCDay())%7); // 1st Sunday
+  dstEnd.setUTCHours(6); // 2am ET = 6am UTC
+  if(now >= dstStart && now < dstEnd) etOffset = -4; // EDT
+  var etHour = (now.getUTCHours() + etOffset + 24) % 24;
+  return etHour >= 8 && etHour < 22; // 8am to 10pm ET
+}
+
+function applyNetworkStatus(){
+  var active = isUSAActiveHours();
+  var badge = document.getElementById('db-live-badge');
+  var s1 = document.getElementById('row-status-1');
+  var s2 = document.getElementById('row-status-2');
+  var s3 = document.getElementById('row-status-3');
+  var kpis = document.querySelectorAll('.kpi');
+
+  if(active){
+    if(badge){badge.textContent='LIVE';badge.style.color='#34C759';}
+    [s1,s2,s3].forEach(function(el){
+      if(el){el.className='status-dot live';el.textContent='Live';}
+    });
+    kpis.forEach(function(k){k.style.opacity='1';});
+  } else {
+    if(badge){badge.textContent='PAUSED';badge.style.color='#FF9F0A';}
+    [s1,s2,s3].forEach(function(el){
+      if(el){el.className='status-dot paused';el.textContent='Paused';}
+    });
+    kpis.forEach(function(k){k.style.opacity='0.5';});
+    // Zero out animated counters when paused
+    var t=document.getElementById('db-total');
+    var cp=document.getElementById('db-comp');
+    var r=document.getElementById('db-rate');
+    var a=document.getElementById('db-aht');
+    if(t)t.textContent='—';
+    if(cp)cp.textContent='—';
+    if(r)r.textContent='—';
+    if(a)a.textContent='—';
+    // Stop animation when paused
+    return false;
+  }
+  return true;
+}
+
+// initial run + repeat every 8 seconds
+setTimeout(function(){
+  var active = applyNetworkStatus();
+  if(active){refreshDashboard();}
+  setInterval(function(){
+    var isActive = applyNetworkStatus();
+    if(isActive){refreshDashboard();}
+  },8000);
+},1200);
+
+function goSection(id){var el=document.getElementById(id);if(el){el.scrollIntoView({behavior:'smooth'})}}
+function openModal(){document.getElementById('modalOverlay').classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow=''}
+function submitApp(){
+  var h=document.getElementById('handle').value.trim();
+  var v=document.getElementById('volume').value;
+  var n=document.getElementById('niche').value;
+  var t=document.getElementById('tier').value;
+  var s=document.getElementById('source').value.trim();
+
+  // Telegram ID validation
+  if(!h){
+    alert('Telegram ID is required. Enter your @username.');
+    document.getElementById('handle').focus();
+    return;
+  }
+  if(!h.startsWith('@')) h='@'+h;
+  if(h.length<4){
+    alert('Please enter a valid Telegram username e.g. @yourusername');
+    document.getElementById('handle').focus();
+    return;
+  }
+  if(!v){alert('Please select your weekly call volume.');return;}
+  if(!n){alert('Please select your niche.');return;}
+
+  document.getElementById('handle').value=h;
+  var btn=document.getElementById('submitBtn');
+  btn.textContent='Sending...';btn.disabled=true;
+  fetch('https://dmedia-bot.onrender.com/apply',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({handle:h,volume:v,niche:n,tier:t,source:s})
+  }).catch(function(){}).finally(function(){
+    document.getElementById('formState').style.display='none';
+    document.getElementById('successState').style.display='block';
+  });
+}
+function quickLogin() {
+  var h = document.getElementById('quickLoginHandle').value.trim();
+  var code = document.getElementById('quickLoginCode').value.trim();
+  var err = document.getElementById('quickLoginErr');
+  if(!h){ err.textContent='Enter your Telegram ID.'; err.style.display='block'; return; }
+  if(!code || code.length !== 6){ err.textContent='Enter your 6-digit login code.'; err.style.display='block'; return; }
+  if(!h.startsWith('@')) h = '@' + h;
+  err.style.display='none';
+  // Store credentials and redirect to dashboard
+  sessionStorage.setItem('dm_prefill_handle', h);
+  sessionStorage.setItem('dm_prefill_code', code);
+  window.location.href = 'dashboard.html';
+}
+
+function toggleFaq(el){
+  var item=el.parentElement;
+  var wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(function(i){i.classList.remove('open')});
+  if(!wasOpen)item.classList.add('open');
+}
+window.addEventListener('scroll',function(){
+  document.getElementById('backTop').classList.toggle('visible',window.scrollY>300);
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>

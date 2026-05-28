@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Member Dashboard — D Media</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#0A84FF;
+  --blue-dim:rgba(10,132,255,0.08);
+  --blue-border:rgba(10,132,255,0.2);
+  --bg:#050508;
+  --bg2:#0c0c10;
+  --bg3:#131318;
+  --text:#f0f0f5;
+  --muted:#6b6b7a;
+  --muted2:#3a3a48;
+  --border:rgba(255,255,255,0.06);
+  --green:#30d158;
+  --orange:#ff9f0a;
+  --red:#ff453a;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;font-weight:300;background:#050508;color:#f0f0f5;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+
+/* GRID BG */
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(10,132,255,0.06),transparent);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(10,132,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(10,132,255,0.015) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;background:rgba(5,5,8,0.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:0.5px solid var(--border)}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;color:#fff;text-decoration:none;letter-spacing:-0.02em}
+.nav-logo span{color:var(--blue)}
+.nav-right{display:flex;align-items:center;gap:0.75rem}
+.nav-handle{font-size:0.8rem;font-weight:400;color:var(--muted);background:var(--bg3);border:0.5px solid var(--border);padding:0.3rem 0.75rem;border-radius:20px}
+.nav-signout{font-size:0.78rem;font-weight:400;color:var(--muted);background:none;border:0.5px solid var(--border);padding:0.3rem 0.75rem;border-radius:20px;cursor:pointer;transition:all 0.2s}
+.nav-signout:hover{color:#fff;border-color:rgba(255,255,255,0.15)}
+
+/* LOGIN */
+.login-wrap{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem}
+.login-card{width:100%;max-width:400px;background:var(--bg2);border:0.5px solid var(--border);border-radius:20px;padding:2.5rem;position:relative;overflow:hidden}
+.login-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.login-brand{font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;color:#fff;letter-spacing:-0.03em;margin-bottom:0.3rem}
+.login-brand span{color:var(--blue)}
+.login-desc{font-size:0.82rem;color:var(--muted);line-height:1.5;margin-bottom:2rem}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:0.68rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:0.4rem}
+.field input{width:100%;background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.08);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:300;padding:0.75rem 1rem;outline:none;transition:border-color 0.2s}
+.field input:focus{border-color:rgba(10,132,255,0.4)}
+.login-btn{width:100%;font-family:'DM Sans',sans-serif;font-size:0.92rem;font-weight:500;color:#fff;background:var(--blue);border:none;padding:0.85rem;border-radius:100px;cursor:pointer;transition:opacity 0.2s;margin-top:0.5rem;display:flex;align-items:center;justify-content:center;gap:0.5rem}
+.login-btn:hover{opacity:0.88}
+.login-btn:disabled{opacity:0.45;cursor:not-allowed}
+.login-err{font-size:0.78rem;color:var(--red);text-align:center;margin-top:0.75rem;display:none}
+.login-footer{font-size:0.72rem;color:var(--muted2);text-align:center;margin-top:1.25rem;line-height:1.6}
+.login-footer a{color:var(--blue);text-decoration:none}
+
+/* DASHBOARD LAYOUT */
+.dash{display:none;position:relative;z-index:1;padding:4.5rem 1.5rem 3rem;max-width:900px;margin:0 auto}
+
+/* TOP PLAN CARDS */
+.plan-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem;margin-bottom:0.75rem}
+.plan-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:14px;padding:1.25rem 1.5rem;position:relative;overflow:hidden;transition:border-color 0.3s}
+.plan-card:hover{border-color:rgba(255,255,255,0.12)}
+.plan-card.featured{border-color:var(--blue-border);background:linear-gradient(135deg,rgba(10,132,255,0.06),var(--bg2))}
+.plan-card.featured::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.pc-label{font-size:0.62rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted2);margin-bottom:0.5rem}
+.pc-value{font-family:'Syne',sans-serif;font-weight:600;font-size:1.15rem;color:#fff;letter-spacing:-0.02em;line-height:1.2}
+.pc-sub{font-size:0.72rem;color:var(--muted);margin-top:0.3rem}
+.pc-badge{display:inline-flex;align-items:center;gap:0.35rem;font-size:0.65rem;font-weight:500;color:var(--green);margin-top:0.5rem}
+.pc-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* STATUS ROW */
+.status-row{background:var(--bg2);border:0.5px solid var(--border);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:0.75rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem}
+.status-left{display:flex;flex-direction:column;gap:0.2rem}
+.status-name{font-family:'Syne',sans-serif;font-weight:600;font-size:1.1rem;color:#fff;letter-spacing:-0.02em}
+.status-sub{font-size:0.78rem;color:var(--muted)}
+.status-right{display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:0.35rem;font-size:0.7rem;font-weight:500;padding:0.3rem 0.8rem;border-radius:20px}
+.badge-green{color:var(--green);background:rgba(48,209,88,0.1);border:0.5px solid rgba(48,209,88,0.2)}
+.badge-blue{color:var(--blue);background:var(--blue-dim);border:0.5px solid var(--blue-border)}
+.badge-green::before,.badge-blue::before{content:'';width:5px;height:5px;border-radius:50%}
+.badge-green::before{background:var(--green);animation:blink 2s infinite}
+.badge-blue::before{background:var(--blue)}
+
+/* SECTION */
+.sec{background:var(--bg2);border:0.5px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:0.75rem}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.sec-title{font-size:0.65rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted2)}
+.sec-action{font-size:0.75rem;color:var(--blue);cursor:pointer;text-decoration:none;transition:opacity 0.2s}
+.sec-action:hover{opacity:0.75}
+
+/* INFO ROWS */
+.irow{display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:0.5px solid var(--border)}
+.irow:last-child{border-bottom:none;padding-bottom:0}
+.irow:first-child{padding-top:0}
+.ilabel{font-size:0.8rem;color:var(--muted)}
+.ivalue{font-size:0.8rem;font-weight:400;color:var(--text)}
+.ivalue.blue{color:var(--blue)}
+.ivalue.green{color:var(--green)}
+.ivalue.orange{color:var(--orange)}
+
+/* QUICK LINKS */
+.links-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem}
+.lcard{background:var(--bg3);border:0.5px solid var(--border);border-radius:12px;padding:1rem 0.75rem;text-align:center;text-decoration:none;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:0.4rem}
+.lcard:hover{border-color:var(--blue-border);background:rgba(10,132,255,0.04)}
+.lcard-icon{font-size:1.25rem}
+.lcard-label{font-size:0.72rem;font-weight:500;color:var(--text)}
+.lcard-desc{font-size:0.62rem;color:var(--muted)}
+
+/* TFN */
+.tfn-display{background:var(--bg3);border:0.5px solid var(--border);border-radius:10px;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem}
+.tfn-number{font-family:'Syne',sans-serif;font-weight:600;font-size:1rem;color:#fff;letter-spacing:0.02em}
+.tfn-live{display:flex;align-items:center;gap:0.4rem;font-size:0.7rem;color:var(--green)}
+.tfn-live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite}
+.add-tfn{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.78rem;font-weight:400;color:var(--blue);background:var(--blue-dim);border:0.5px solid var(--blue-border);padding:0.45rem 1rem;border-radius:20px;cursor:pointer;margin-top:0.85rem;transition:all 0.2s}
+.add-tfn:hover{background:rgba(10,132,255,0.12)}
+.tfn-success{display:none;font-size:0.75rem;color:var(--green);margin-top:0.6rem}
+
+/* STEPS */
+.step-list{display:flex;flex-direction:column;gap:0.85rem}
+.srow{display:flex;gap:0.85rem;align-items:flex-start}
+.snum{width:24px;height:24px;min-width:24px;border-radius:50%;background:var(--blue-dim);border:0.5px solid var(--blue-border);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:600;color:var(--blue);margin-top:1px}
+.stext{font-size:0.82rem;color:var(--muted);line-height:1.55}
+.stext strong{color:var(--text);font-weight:400}
+
+/* UPDATES */
+.update-item{padding:0.85rem 0;border-bottom:0.5px solid var(--border)}
+.update-item:last-child{border-bottom:none;padding-bottom:0}
+.update-item:first-child{padding-top:0}
+.update-date{font-size:0.65rem;color:var(--muted2);margin-bottom:0.3rem;letter-spacing:0.05em}
+.update-text{font-size:0.82rem;color:var(--muted);line-height:1.5}
+
+/* REFERRAL */
+.ref-code{background:var(--bg3);border:0.5px solid var(--border);border-radius:10px;padding:0.85rem 1.25rem;display:flex;align-items:center;justify-content:space-between;margin-top:0.75rem;flex-wrap:wrap;gap:0.5rem}
+.ref-val{font-family:'Syne',sans-serif;font-weight:600;font-size:0.95rem;color:var(--blue)}
+.ref-copy{font-size:0.72rem;color:var(--muted);cursor:pointer;transition:color 0.2s}
+.ref-copy:hover{color:var(--text)}
+
+/* PAYMENT NOTE */
+.pay-note{background:rgba(255,159,10,0.05);border:0.5px solid rgba(255,159,10,0.12);border-radius:10px;padding:0.85rem 1.1rem;font-size:0.78rem;color:var(--muted);line-height:1.55;margin-top:0.85rem}
+.pay-note strong{color:var(--orange);font-weight:400}
+
+@media(max-width:600px){
+  nav{padding:0 1rem}
+  .dash{padding:4.5rem 1rem 3rem}
+  .plan-grid{grid-template-columns:repeat(2,1fr)}
+  .links-grid{grid-template-columns:repeat(2,1fr)}
+  .login-card{padding:2rem 1.25rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">D<span>.</span>Media</a>
+  <div class="nav-right">
+    <span class="nav-handle" id="navHandle" style="display:none"></span>
+    <button class="nav-signout" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginPage">
+  <div class="login-card">
+    <div class="login-brand">D<span>.</span>Media</div>
+    <p class="login-desc">Member access only. Enter your Telegram ID and the login code from your welcome message.</p>
+    <div class="field">
+      <label>Telegram ID</label>
+      <input type="text" id="loginHandle" placeholder="@yourtelegramid" />
+    </div>
+    <div class="field">
+      <label>Login Code</label>
+      <input type="text" id="loginCode" placeholder="6-digit code" maxlength="6" inputmode="numeric" />
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">
+      Access Dashboard
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+    <p class="login-err" id="loginErr"></p>
+    <div style="margin-top:1rem;padding-top:1rem;border-top:0.5px solid rgba(255,255,255,0.06)">
+      <p style="font-size:0.72rem;color:#3a3a48;text-align:center;margin-bottom:0.75rem">Your login code never expires — use the same code each time.</p>
+      
+      <!-- Forgot Code -->
+      <button onclick="toggleSection('resendSection')" style="width:100%;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:400;color:#6b6b7a;background:none;border:0.5px solid rgba(255,255,255,0.06);padding:0.6rem;border-radius:20px;cursor:pointer;margin-bottom:0.5rem">🔑 Forgot login code?</button>
+      <div id="resendSection" style="display:none;margin-bottom:0.5rem">
+        <p style="font-size:0.72rem;color:#3a3a48;margin-bottom:0.4rem;text-align:center">Enter your Telegram ID to receive a new code</p>
+        <input type="text" id="resendHandle" placeholder="@yourtelegramid" style="width:100%;background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.08);border-radius:10px;color:#f0f0f5;font-family:'DM Sans',sans-serif;font-size:0.88rem;padding:0.6rem 0.9rem;outline:none;margin-bottom:0.4rem"/>
+        <button onclick="resendCode()" style="width:100%;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:500;color:#fff;background:#0A84FF;border:none;padding:0.6rem;border-radius:20px;cursor:pointer">Send New Code</button>
+        <p id="resendMsg" style="display:none;font-size:0.72rem;color:#30d158;text-align:center;margin-top:0.5rem">✓ Request sent — your new code will arrive via @Dmediaa shortly.</p>
+      </div>
+
+      <!-- Forgot Username -->
+      <button onclick="toggleSection('usernameSection')" style="width:100%;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:400;color:#6b6b7a;background:none;border:0.5px solid rgba(255,255,255,0.06);padding:0.6rem;border-radius:20px;cursor:pointer">👤 Forgot your Telegram ID?</button>
+      <div id="usernameSection" style="display:none;margin-top:0.5rem">
+        <p style="font-size:0.72rem;color:#3a3a48;text-align:center;line-height:1.5">Open Telegram → tap your profile photo → your username starts with @<br><br>Or message <a href="https://t.me/Dmediaa" target="_blank" style="color:#0A84FF">@Dmediaa</a> for help.</p>
+      </div>
+    </div>
+    <p class="login-footer" style="margin-top:0.75rem">No account? <a href="index.html">Apply for access</a></p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dashPage">
+
+  <!-- STATUS ROW -->
+  <div class="status-row">
+    <div class="status-left">
+      <div class="status-name" id="dHandle">—</div>
+      <div class="status-sub">D Media Member</div>
+    </div>
+    <div class="status-right">
+      <span class="badge badge-green">Active</span>
+      <span class="badge badge-blue" id="dTier">—</span>
+    </div>
+  </div>
+
+  <!-- PLAN CARDS -->
+  <div class="plan-grid">
+    <div class="plan-card featured">
+      <div class="pc-label">Call Niche</div>
+      <div class="pc-value" id="dNiche">—</div>
+      <div class="pc-sub">Active vertical</div>
+      <div class="pc-badge">Live routing</div>
+    </div>
+    <div class="plan-card">
+      <div class="pc-label">Weekly Volume</div>
+      <div class="pc-value" id="dVolume">—</div>
+      <div class="pc-sub">Agreed target</div>
+    </div>
+    <div class="plan-card">
+      <div class="pc-label">Member Since</div>
+      <div class="pc-value" id="dSince">—</div>
+      <div class="pc-sub">D Media network</div>
+    </div>
+    <div class="plan-card">
+      <div class="pc-label">Payment</div>
+      <div class="pc-value">USDT</div>
+      <div class="pc-sub">TRC-20 · Prepay</div>
+    </div>
+  </div>
+
+  <!-- QUICK ACCESS -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-title">Quick Access</span></div>
+    <div class="links-grid">
+      <a href="https://t.me/Dmediaa" target="_blank" class="lcard">
+        <span class="lcard-icon">📡</span>
+        <span class="lcard-label">Leads</span>
+        <span class="lcard-desc">Live stats</span>
+      </a>
+      <a href="https://t.me/Dmediaa" target="_blank" class="lcard">
+        <span class="lcard-icon">📊</span>
+        <span class="lcard-label">Billing</span>
+        <span class="lcard-desc">Maths channel</span>
+      </a>
+      <a href="community.html" class="lcard">
+        <span class="lcard-icon">💬</span>
+        <span class="lcard-label">Forum</span>
+        <span class="lcard-desc">Community</span>
+      </a>
+      <a href="https://t.me/Dmediaa" target="_blank" class="lcard">
+        <span class="lcard-icon">🤝</span>
+        <span class="lcard-label">Support</span>
+        <span class="lcard-desc">@Dmediaa</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- TFN -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-title">Toll-Free Number</span></div>
+    <div class="tfn-display">
+      <span class="tfn-number" id="dTFN">Being configured</span>
+      <span class="tfn-live">Routing active</span>
+    </div>
+    <button class="add-tfn" onclick="reqTFN()">+ Request Additional TFN</button>
+    <p class="tfn-success" id="tfnOk">✓ Request sent — setup within 24 hours.</p>
+  </div>
+
+  <!-- MEMBERSHIP DETAILS -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-title">Membership Details</span></div>
+    <div class="irow"><span class="ilabel">Tier</span><span class="ivalue blue" id="dTierDetail">—</span></div>
+    <div class="irow"><span class="ilabel">Security Deposit</span><span class="ivalue">One-time · Non-refundable</span></div>
+    <div class="irow"><span class="ilabel">Niches Available</span><span class="ivalue" id="dNicheDetail">—</span></div>
+    <div class="irow"><span class="ilabel">Minimum Order</span><span class="ivalue">1 CC minimum</span></div>
+    <div class="irow"><span class="ilabel">Replacement Window</span><span class="ivalue">24 hours after delivery</span></div>
+    <div class="irow"><span class="ilabel">Priority Panel</span><span class="ivalue green">Active — first in queue</span></div>
+  </div>
+
+  <!-- BILLING -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-title">Billing & Payment</span></div>
+    <div class="irow"><span class="ilabel">Method</span><span class="ivalue blue">USDT TRC-20</span></div>
+    <div class="irow"><span class="ilabel">Type</span><span class="ivalue">100% Prepay</span></div>
+    <div class="irow"><span class="ilabel">Proof</span><span class="ivalue green">Screenshots before every payment</span></div>
+    <div class="irow"><span class="ilabel">Reports</span><span class="ivalue">Maths channel on Telegram</span></div>
+    <div class="pay-note"><strong>How it works:</strong> We send live call screenshots → you verify → send USDT → calls go live immediately after on-chain confirmation.</div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-title">How Your Account Works</span></div>
+    <div class="step-list">
+      <div class="srow"><div class="snum">1</div><div class="stext"><strong>Live stats</strong> pushed to your Leads channel after every call — no manual checking needed.</div></div>
+      <div class="srow"><div class="snum">2</div><div class="stext"><strong>Pause or resume</strong> your TFN anytime by messaging your Leads channel.</div></div>
+      <div class="srow"><div class="snum">3</div><div class="stext"><strong>Billing</strong> is tracked automatically in your Maths channel — calls tallied, replacements logged.</div></div>
+      <div class="srow"><div class="snum">4</div><div class="stext"><strong>Replacements</strong> for bad calls must be raised within 24 hours in your Maths channel.</div></div>
+      <div class="srow"><div class="snum">5</div><div class="stext"><strong>Scale up</strong> anytime — request higher volume or additional niches by messaging @Dmediaa.</div></div>
+    </div>
+  </div>
+
+  <!-- NETWORK UPDATES -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-title">📢 Network Updates</span></div>
+    <div class="update-item">
+      <div class="update-date">MAY 28, 2026</div>
+      <div class="update-text">Welcome to D Media. Your account is now active. Your dedicated Leads and Maths channels are being set up. Expect a message from @Dmediaa within 24 hours.</div>
+    </div>
+    <div class="update-item">
+      <div class="update-date">MAY 28, 2026</div>
+      <div class="update-text">Travel PPC and BSOD USA volumes strong this week. Connect rates averaging 78–82%. AHT running 14–16 minutes. Great time to scale volume.</div>
+    </div>
+  </div>
+
+  <!-- REFERRAL -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-title">Referral Program</span></div>
+    <p style="font-size:0.82rem;color:var(--muted);line-height:1.55">Refer another buyer and get a discount on your next order. They mention your handle when applying.</p>
+    <div class="ref-code">
+      <span class="ref-val" id="dRef">—</span>
+      <span class="ref-copy" onclick="copyRef()">Copy handle</span>
+    </div>
+    <div class="irow" style="margin-top:0.5rem"><span class="ilabel">Reward</span><span class="ivalue green">Discount on next order</span></div>
+  </div>
+
+</div>
+
+<script>
+var BOT = 'https://dmedia-bot.onrender.com';
+var M = null;
+
+function doLogin(){
+  var h=document.getElementById('loginHandle').value.trim();
+  var c=document.getElementById('loginCode').value.trim();
+  var btn=document.getElementById('loginBtn');
+  var err=document.getElementById('loginErr');
+  if(!h||!c){showErr('Enter your Telegram ID and login code.');return;}
+  if(c.length!==6){showErr('Login code is 6 digits.');return;}
+  btn.innerHTML='Verifying...';btn.disabled=true;err.style.display='none';
+  fetch(BOT+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telegram_id:h,code:c})})
+  .then(function(r){return r.json();})
+  .then(function(d){
+    if(d.ok){M=d.member;sessionStorage.setItem('dm',JSON.stringify(d.member));renderDash(d.member);}
+    else{showErr(d.error||'Login failed.');btn.innerHTML='Access Dashboard <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';btn.disabled=false;}
+  })
+  .catch(function(){showErr('Connection error. Try again.');btn.innerHTML='Access Dashboard <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';btn.disabled=false;});
+}
+
+function showErr(msg){var e=document.getElementById('loginErr');e.textContent=msg;e.style.display='block';}
+
+function renderDash(m){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('dashPage').style.display='block';
+  document.getElementById('navHandle').textContent=m.handle;
+  document.getElementById('navHandle').style.display='';
+  document.getElementById('dHandle').textContent=m.handle;
+  document.getElementById('dTier').textContent=m.tier||'Trial Pack';
+  document.getElementById('dTierDetail').textContent=m.tier||'Trial Pack';
+  document.getElementById('dNiche').textContent=m.niche||'—';
+  document.getElementById('dNicheDetail').textContent=m.niche||'All verticals';
+  document.getElementById('dVolume').textContent=m.volume||'—';
+  document.getElementById('dRef').textContent=m.handle;
+  if(m.tfn&&m.tfn!=='Being configured')document.getElementById('dTFN').textContent=m.tfn;
+  var since=m.created_at?new Date(m.created_at).toLocaleDateString('en-US',{month:'short',year:'numeric'}):'—';
+  document.getElementById('dSince').textContent=since;
+}
+
+function logout(){
+  sessionStorage.removeItem('dm');M=null;
+  document.getElementById('dashPage').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('navHandle').style.display='none';
+  document.getElementById('loginHandle').value='';
+  document.getElementById('loginCode').value='';
+  var btn=document.getElementById('loginBtn');
+  btn.innerHTML='Access Dashboard <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+  btn.disabled=false;
+}
+
+function reqTFN(){document.getElementById('tfnOk').style.display='block';}
+
+function copyRef(){
+  var ref=document.getElementById('dRef').textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(ref);}
+  var el=document.querySelector('.ref-copy');
+  el.textContent='Copied!';setTimeout(function(){el.textContent='Copy handle';},2000);
+}
+
+function resendCode(){
+  var h = document.getElementById('resendHandle').value.trim();
+  if(!h){ alert('Enter your Telegram ID.'); return; }
+  if(!h.startsWith('@')) h = '@' + h;
+  fetch('https://dmedia-bot.onrender.com/resend-code', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ telegram_id: h })
+  }).catch(function(){});
+  document.getElementById('resendMsg').style.display = 'block';
+}
+
+function toggleSection(id) {
+  var el = document.getElementById(id);
+  var allSections = ['resendSection','usernameSection'];
+  allSections.forEach(function(s){
+    if(s !== id) document.getElementById(s).style.display = 'none';
+  });
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+window.addEventListener('load',function(){
+  // Auto-fill if coming from homepage quick login
+  var prefillHandle = sessionStorage.getItem('dm_prefill_handle');
+  var prefillCode = sessionStorage.getItem('dm_prefill_code');
+  if(prefillHandle && prefillCode){
+    document.getElementById('loginHandle').value = prefillHandle;
+    document.getElementById('loginCode').value = prefillCode;
+    sessionStorage.removeItem('dm_prefill_handle');
+    sessionStorage.removeItem('dm_prefill_code');
+    doLogin();
+    return;
+  }
+  var s=sessionStorage.getItem('dm');
+  if(s){try{M=JSON.parse(s);renderDash(M);}catch(e){}}
+});
+
+document.addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+</script>
+</body>
+</html>
